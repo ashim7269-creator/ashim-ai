@@ -1,0 +1,14 @@
+{
+  "name": "ASHIM AI",
+  "short_name": "ASHIM AI",
+  "description": "Your personal multilingual AI assistant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07110f",
+  "theme_color": "#07110f",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
