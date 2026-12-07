@@ -44,6 +44,7 @@ textarea.field{width:100%;min-height:110px;resize:vertical}.primary{padding:13px
 </section>
 <section id="chat" class="view">
  <button class="back" onclick="show('home')">← На главную</button><h2 class="pagehead">ИИ-чат</h2>
+ <div class="quick"><select id="chatSelect" class="field" style="flex:1" onchange="switchChat(this.value)"></select><button class="chip" onclick="newChat()">＋ Новый</button><button class="chip" onclick="delChat()">🗑</button></div>
  <div class="quick"><button class="chip" onclick="show('settings')">⚙ Модель и ключ</button><button class="chip" id="speakBtn" onclick="toggleSpeak()">🔇 Озвучка: выкл</button><button class="chip" onclick="clearChat()">Очистить диалог</button></div>
  <div class="chatlog" id="chatlog"></div>
  <div class="composer"><input id="prompt" placeholder="Напиши сообщение…" enterkeyhint="send" onkeydown="if(event.key==='Enter'&&!event.isComposing&&!busy)send()"><button class="mic" id="micBtn" onclick="toggleMic()" aria-label="Голосовой ввод">🎤</button><button class="send" id="sendBtn" onclick="send()">➤</button></div>
@@ -111,8 +112,21 @@ function buildMsgs(model,extra,msgs){const sp=sysPrompt(extra);
  return [{role:'system',content:sp},...msgs]}
 function setBusy(b){busy=b;const s=$('sendBtn');s.textContent=b?'■':'➤';s.classList.toggle('stop',b)}
 function renderChat(){const log=$('chatlog');log.innerHTML='<div class="msg bot">Привет! Я ASHIM AI. Чем могу помочь?</div>'+history.map(m=>`<div class="msg ${m.role==='user'?'user':'bot'}">${md(m.content)}</div>`).join('');log.scrollTop=log.scrollHeight}
-function saveHistory(){history=history.slice(-60);LS.set('ashim_chat_history',JSON.stringify(history))}
-function clearChat(){history=[];LS.del('ashim_chat_history');renderChat()}
+let chats=[],curChat='';
+const curObj=()=>chats.find(c=>c.id===curChat);
+function loadChats(){
+ try{chats=JSON.parse(LS.get('ashim_chats','[]'));if(!Array.isArray(chats))chats=[]}catch(e){chats=[]}
+ chats=chats.filter(c=>c&&c.id&&Array.isArray(c.msgs));
+ if(!chats.length)chats=[{id:'c'+Date.now(),title:'Новый чат',msgs:Array.isArray(history)?history:[],ts:Date.now()}];
+ curChat=LS.get('ashim_cur',chats[0].id);if(!curObj())curChat=chats[0].id;history=curObj().msgs}
+function renderChats(){const s=$('chatSelect');s.innerHTML='';chats.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.title;s.appendChild(o)});s.value=curChat}
+function saveHistory(){history=history.slice(-60);const c=curObj();
+ if(c){c.msgs=history;c.ts=Date.now();if(c.title==='Новый чат'){const u=history.find(m=>m.role==='user');if(u)c.title=u.content.slice(0,30)}}
+ LS.set('ashim_chats',JSON.stringify(chats));LS.set('ashim_cur',curChat);renderChats()}
+function switchChat(id){if(busy){renderChats();return}const c=chats.find(x=>x.id===id);if(!c)return;curChat=id;history=c.msgs;LS.set('ashim_cur',id);renderChat()}
+function newChat(){if(busy)return;const c={id:'c'+Date.now(),title:'Новый чат',msgs:[],ts:Date.now()};chats.unshift(c);curChat=c.id;history=c.msgs;saveHistory();renderChat()}
+function delChat(){if(busy||!confirm('Удалить этот чат?'))return;chats=chats.filter(c=>c.id!==curChat);if(!chats.length)chats=[{id:'c'+Date.now(),title:'Новый чат',msgs:[],ts:Date.now()}];curChat=chats[0].id;history=chats[0].msgs;saveHistory();renderChat()}
+function clearChat(){if(busy)return;history=[];const c=curObj();if(c)c.title='Новый чат';saveHistory();renderChat()}
 async function send(){
  if(busy){ctrl&&ctrl.abort();if(hasTTS())speechSynthesis.cancel();return}
  const i=$('prompt'),v=i.value.trim();if(!v)return;
@@ -171,7 +185,7 @@ function initSettings(){
  $('userName').oninput=e=>{LS.set('ashim_name',e.target.value.trim());hello()};$('userAbout').oninput=e=>LS.set('ashim_about',e.target.value.trim())}
 function hello(){const n=LS.get('ashim_name');$('hi').textContent=n?'Привет, '+n+'! Чем займёмся?':'Привет! Чем займёмся?'}
 $('toolgrid').innerHTML=Object.entries(TOOLS).map(([k,t])=>`<button class="tile" onclick="pickTool('${k}')"><span class="emoji">${t.e}</span><b>${t.t}</b><span>${t.h}</span></button>`).join('');
-initSettings();hello();updKey();renderChat();updSpeak();
+initSettings();hello();updKey();loadChats();renderChat();renderChats();updSpeak();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body></html>
