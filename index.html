@@ -45,9 +45,10 @@ textarea.field{width:100%;min-height:110px;resize:vertical}.primary{padding:13px
 <section id="chat" class="view">
  <button class="back" onclick="show('home')">← На главную</button><h2 class="pagehead">ИИ-чат</h2>
  <div class="quick"><select id="chatSelect" class="field" style="flex:1" onchange="switchChat(this.value)"></select><button class="chip" onclick="newChat()">＋ Новый</button><button class="chip" onclick="delChat()">🗑</button></div>
- <div class="quick"><button class="chip" onclick="show('settings')">⚙ Модель и ключ</button><button class="chip" id="speakBtn" onclick="toggleSpeak()">🔇 Озвучка: выкл</button><button class="chip" onclick="clearChat()">Очистить диалог</button></div>
+ <div class="quick"><button class="chip" onclick="show('settings')">⚙ Модель и ключ</button><button class="chip" id="speakBtn" onclick="toggleSpeak()">🔇 Озвучка: выкл</button><button class="chip" id="searchBtn" onclick="toggleSearch()">🌐 Поиск: выкл</button><button class="chip" onclick="clearChat()">Очистить диалог</button></div>
  <div class="chatlog" id="chatlog"></div>
- <div class="composer"><input id="prompt" placeholder="Напиши сообщение…" enterkeyhint="send" onkeydown="if(event.key==='Enter'&&!event.isComposing&&!busy)send()"><button class="mic" id="micBtn" onclick="toggleMic()" aria-label="Голосовой ввод">🎤</button><button class="send" id="sendBtn" onclick="send()">➤</button></div>
+ <div id="imgPrev" class="quick hidden"><span class="chip">📷 Фото прикреплено <button style="background:none;border:0;color:inherit;cursor:pointer" onclick="clearImg()" aria-label="Убрать фото">✕</button></span></div>
+ <div class="composer"><input type="file" id="imgFile" accept="image/*" class="hidden" onchange="pickImg(this)"><button class="mic" onclick="$('imgFile').click()" aria-label="Прикрепить фото">📎</button><input id="prompt" placeholder="Напиши сообщение…" enterkeyhint="send" onkeydown="if(event.key==='Enter'&&!event.isComposing&&!busy)send()"><button class="mic" id="micBtn" onclick="toggleMic()" aria-label="Голосовой ввод">🎤</button><button class="send" id="sendBtn" onclick="send()">➤</button></div>
 </section>
 <section id="image" class="view">
  <button class="back" onclick="show('home')">← На главную</button><h2 class="pagehead">Создание изображений</h2><p class="muted">Опиши идею — ИИ превратит её в подробный промпт для Midjourney, Stable Diffusion, DALL·E и других генераторов.</p>
@@ -108,7 +109,7 @@ async function askAI1(extra,msgs,upd,model){
   for(const l of lines){if(!l.startsWith('data: '))continue;const d=l.slice(6).trim();if(d==='[DONE]')continue;let j=null;try{j=JSON.parse(d)}catch(e){}if(!j)continue;if(j.error&&!out)throw new Error(j.error.message||'Ошибка провайдера');const t=j.choices?.[0]?.delta?.content;if(t){out+=t;upd(out)}}}
  if(!out)throw new Error('Модель не вернула ответ.');lastModel=model;return out}
 function buildMsgs(model,extra,msgs){const sp=sysPrompt(extra);
- if(/gemma/i.test(model)){const a=msgs.map(x=>({...x}));if(a.length&&a[0].role==='user')a[0].content=sp+'\n\n'+a[0].content;return a}
+ if(/gemma/i.test(model)){const a=msgs.map(x=>({...x}));if(a.length&&a[0].role==='user')a[0].content=typeof a[0].content==='string'?sp+'\n\n'+a[0].content:[{type:'text',text:sp},...a[0].content];return a}
  return [{role:'system',content:sp},...msgs]}
 function setBusy(b){busy=b;const s=$('sendBtn');s.textContent=b?'■':'➤';s.classList.toggle('stop',b)}
 function renderChat(){const log=$('chatlog');log.innerHTML='<div class="msg bot">Привет! Я ASHIM AI. Чем могу помочь?</div>'+history.map(m=>`<div class="msg ${m.role==='user'?'user':'bot'}">${md(m.content)}</div>`).join('');log.scrollTop=log.scrollHeight}
@@ -129,14 +130,14 @@ function delChat(){if(busy||!confirm('Удалить этот чат?'))return;c
 function clearChat(){if(busy)return;history=[];const c=curObj();if(c)c.title='Новый чат';saveHistory();renderChat()}
 async function send(){
  if(busy){ctrl&&ctrl.abort();if(hasTTS())speechSynthesis.cancel();return}
- const i=$('prompt'),v=i.value.trim();if(!v)return;
- const log=$('chatlog');i.value='';history.push({role:'user',content:v});
- log.insertAdjacentHTML('beforeend',`<div class="msg user">${esc(v)}</div><div class="msg bot" id="pending">ASHIM AI думает…</div>`);
+ const i=$('prompt');let v=i.value.trim();if(!v&&pendImg)v='Опиши, что на фото.';if(!v)return;
+ const img=pendImg;const log=$('chatlog');i.value='';history.push({role:'user',content:(img?'📷 ':'')+v});clearImg();
+ log.insertAdjacentHTML('beforeend',`<div class="msg user">${img?'📷 ':''}${esc(v)}</div><div class="msg bot" id="pending">ASHIM AI думает…</div>`);
  const p=$('pending');p.removeAttribute('id');log.scrollTop=log.scrollHeight;setBusy(true);
- let partial='',fb=false;
+ let partial='',fb=false,srcs=[];
  const t0=Date.now(),tick=setInterval(()=>{if(!partial)p.textContent='ASHIM AI думает… '+Math.round((Date.now()-t0)/1000)+' с'+(fb?' (модель недоступна, пробую авто-выбор)':'')},500);
- try{const ans=await askAI('',ctx(9),t=>{partial=t;p.innerHTML=md(t);log.scrollTop=log.scrollHeight},()=>{fb=true});history.push({role:'assistant',content:ans});speak(ans);p.insertAdjacentHTML('beforeend','<div class="muted" style="margin-top:6px;font-size:11px">'+esc(lastModel)+' · '+(Math.round((Date.now()-t0)/100)/10)+' с</div>')}
- catch(e){if(e.name==='AbortError'){p.innerHTML+='\n<i>(остановлено)</i>';if(partial)history.push({role:'assistant',content:partial});else history.pop()}else{history.pop();p.textContent='Ошибка: '+e.message+'\nПроверь ключ, лимит и модель. Попробуй автоматический выбор.'}}
+ try{const ex=srch?await webCtx(v,srcs):'';const mm=ctx(9);if(img)mm[mm.length-1]={role:'user',content:[{type:'text',text:v},{type:'image_url',image_url:{url:img}}]};const ans=await askAI(ex,mm,t=>{partial=t;p.innerHTML=md(t);log.scrollTop=log.scrollHeight},()=>{fb=true});history.push({role:'assistant',content:ans});speak(ans);p.insertAdjacentHTML('beforeend',(srcs.length?'<div class="muted" style="margin-top:8px;font-size:12px">Источники (Википедия): '+srcs.map(s=>'<a style="color:var(--green)" target="_blank" rel="noopener" href="'+esc(s.url)+'">'+esc(s.title)+'</a>').join(', ')+'</div>':'')+'<div class="muted" style="margin-top:6px;font-size:11px">'+esc(lastModel)+' · '+(Math.round((Date.now()-t0)/100)/10)+' с</div>')}
+ catch(e){if(e.name==='AbortError'){p.innerHTML+='\n<i>(остановлено)</i>';if(partial)history.push({role:'assistant',content:partial});else history.pop()}else{history.pop();p.textContent='Ошибка: '+e.message+'\nПроверь ключ, лимит и модель. Попробуй автоматический выбор.'+(img?'\nДля фото выбери в Настройках модель с отметкой 👁.':'')}}
  clearInterval(tick);saveHistory();setBusy(false)}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const VL={'Русский':'ru-RU','English':'en-US','Қазақша':'kk-KZ','Türkçe':'tr-TR','Deutsch':'de-DE','Español':'es-ES','Français':'fr-FR','中文':'zh-CN','العربية':'ar-SA'};
@@ -157,6 +158,20 @@ function speak(t){if(!speakOn||!hasTTS())return;speechSynthesis.cancel();
  const clean=t.replace(/```[\s\S]*?```/g,' ').replace(/[*`#]/g,'');const u=new SpeechSynthesisUtterance(clean);u.lang=langFor(clean);speechSynthesis.speak(u)}
 function updSpeak(){$('speakBtn').textContent=speakOn?'🔊 Озвучка: вкл':'🔇 Озвучка: выкл'}
 function toggleSpeak(){speakOn=!speakOn;LS.set('ashim_speak',speakOn?'1':'0');if(!speakOn&&hasTTS())speechSynthesis.cancel();updSpeak()}
+let pendImg='',srch=LS.get('ashim_search','0')==='1';
+function clearImg(){pendImg='';$('imgPrev').classList.add('hidden');$('imgFile').value=''}
+function pickImg(inp){const f=inp.files&&inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);pendImg=c.toDataURL('image/jpeg',.8);$('imgPrev').classList.remove('hidden')};im.onerror=()=>alert('Не удалось открыть это изображение.');im.src=rd.result};rd.readAsDataURL(f)}
+function updSearch(){$('searchBtn').textContent=srch?'🌐 Поиск: вкл':'🌐 Поиск: выкл'}
+function toggleSearch(){srch=!srch;LS.set('ashim_search',srch?'1':'0');updSearch()}
+async function webCtx(q,srcs){
+ try{const lang=/[а-яё]/i.test(q)?'ru':'en',c=new AbortController(),to=setTimeout(()=>c.abort(),7000);
+  const u='https://'+lang+'.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q.slice(0,150))+'&gsrlimit=3&prop=extracts&exintro=1&explaintext=1&exchars=700&format=json&origin=*';
+  const r=await fetch(u,{signal:c.signal});clearTimeout(to);const d=await r.json();
+  const pg=Object.values((d.query&&d.query.pages)||{}).sort((a,b)=>a.index-b.index);
+  if(!pg.length)return '';
+  pg.forEach(x=>srcs.push({title:x.title,url:'https://'+lang+'.wikipedia.org/wiki/'+encodeURIComponent(x.title.replace(/ /g,'_'))}));
+  return 'Search results from Wikipedia (use them if relevant, mention the article title, and say if they do not answer the question): '+pg.map(x=>'['+x.title+'] '+(x.extract||'')).join(' | ')
+ }catch(e){return ''}}
 function preset(t){if(busy){show('chat');return}show('chat');$('prompt').value=t;send()}
 async function run(inId,outId,sys,btn){
  const v=$(inId).value.trim(),o=$(outId);if(!v)return;
@@ -174,7 +189,7 @@ async function loadModels(){const st=$('modelStatus'),sel=$('modelSelect');st.te
  try{const r=await fetch('https://openrouter.ai/api/v1/models');if(!r.ok)throw new Error('HTTP '+r.status);const data=await r.json();
   const free=(data.data||[]).filter(m=>m.pricing&&Number(m.pricing.prompt)===0&&Number(m.pricing.completion)===0&&m.id).sort((a,b)=>(a.name||a.id).localeCompare(b.name||b.id));
   const prev=sel.value;sel.innerHTML='<option value="openrouter/free">Автоматически — любая бесплатная модель</option>';
-  free.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=(m.name||m.id)+' · бесплатно';sel.appendChild(o)});
+  free.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=(m.name||m.id)+' · бесплатно'+(((m.architecture||{}).input_modalities||[]).includes('image')?' · 👁 фото':'');sel.appendChild(o)});
   if([...sel.options].some(o=>o.value===prev))sel.value=prev;LS.set('ashim_model',sel.value);st.textContent='Найдено бесплатных моделей: '+free.length+'. Доступность меняется.'}
  catch(e){st.textContent='Не удалось загрузить каталог: '+e.message}}
 function initSettings(){
@@ -185,7 +200,7 @@ function initSettings(){
  $('userName').oninput=e=>{LS.set('ashim_name',e.target.value.trim());hello()};$('userAbout').oninput=e=>LS.set('ashim_about',e.target.value.trim())}
 function hello(){const n=LS.get('ashim_name');$('hi').textContent=n?'Привет, '+n+'! Чем займёмся?':'Привет! Чем займёмся?'}
 $('toolgrid').innerHTML=Object.entries(TOOLS).map(([k,t])=>`<button class="tile" onclick="pickTool('${k}')"><span class="emoji">${t.e}</span><b>${t.t}</b><span>${t.h}</span></button>`).join('');
-initSettings();hello();updKey();loadChats();renderChat();renderChats();updSpeak();
+initSettings();hello();updKey();loadChats();renderChat();renderChats();updSpeak();updSearch();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body></html>
