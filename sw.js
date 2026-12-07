@@ -1,4 +1,4 @@
-const CACHE = 'ashim-v2';
+const CACHE = 'ashim-v3';
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -17,8 +17,7 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     fetch(req)
       .then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(req, copy));
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {}); }
         return res;
       })
       .catch(() => caches.match(req).then(m => m || caches.match('./index.html')))
