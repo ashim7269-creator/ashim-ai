@@ -1,0 +1,396 @@
+1
+00:00:00,500 --> 00:00:10,740
+Five thousand years ago, on a flat plain between two great rivers, people looked up at the night sky and saw something we have almost forgotten how to see.
+
+2
+00:00:11,090 --> 00:00:12,562
+They saw a calendar.
+
+3
+00:00:12,912 --> 00:00:14,341
+They saw a clock.
+
+4
+00:00:14,691 --> 00:00:16,206
+They saw their gods.
+
+5
+00:00:16,556 --> 00:00:19,735
+The people of Sumer built the first cities on Earth.
+
+6
+00:00:20,085 --> 00:00:27,295
+They invented writing, built the first schools, wrote some of the first laws and developed advanced mathematics.
+
+7
+00:00:27,645 --> 00:00:34,515
+And almost everything they built was shaped by three lights in the sky: the Sun, the Moon and the stars.
+
+8
+00:00:34,865 --> 00:00:42,758
+This is the story of how the Sumerians lived, worked and grew into the world's first civilization by reading the heavens.
+
+9
+00:00:44,108 --> 00:00:50,060
+Sumer lay in the south of Mesopotamia, a Greek word meaning the land between the rivers.
+
+10
+00:00:50,410 --> 00:00:59,413
+The Tigris and the Euphrates carried water and rich silt down from the mountains to a hot, dry plain, in what is now southern Iraq.
+
+11
+00:00:59,763 --> 00:01:01,149
+Rain here was rare.
+
+12
+00:01:01,499 --> 00:01:03,035
+Summer heat was brutal.
+
+13
+00:01:03,385 --> 00:01:05,881
+Without the rivers, nothing would grow.
+
+14
+00:01:06,231 --> 00:01:13,634
+But with canals and hard work, the soil could produce huge harvests of barley, dates, onions and flax.
+
+15
+00:01:13,984 --> 00:01:15,755
+The challenge was timing.
+
+16
+00:01:16,105 --> 00:01:24,425
+The rivers rose in spring, when snow melted far to the north, and a flood at the wrong moment could wash a year of work away.
+
+17
+00:01:24,775 --> 00:01:30,855
+To survive, farmers had to know exactly when to dig, when to plant and when to harvest.
+
+18
+00:01:31,205 --> 00:01:35,087
+And the most reliable guide to time was not on the ground.
+
+19
+00:01:35,437 --> 00:01:36,973
+It was in the sky.
+
+20
+00:01:37,323 --> 00:01:46,667
+Around six thousand years ago, villages grew into towns, and towns grew into cities like Eridu, Ur, Lagash, Nippur and Uruk.
+
+21
+00:01:47,017 --> 00:01:56,895
+By about three thousand two hundred BCE, Uruk may have been home to tens of thousands of people, one of the largest settlements anywhere on Earth.
+
+22
+00:01:58,245 --> 00:02:03,152
+Every morning the Sun rose over the eastern mountains and crossed the sky.
+
+23
+00:02:03,502 --> 00:02:07,960
+To the Sumerians it was Utu, the god of the Sun and of justice.
+
+24
+00:02:08,310 --> 00:02:13,345
+Because Utu saw everything on Earth from above, he was the judge of truth.
+
+25
+00:02:13,695 --> 00:02:18,943
+People swore oaths in his name, and later kings claimed that their laws came from him.
+
+26
+00:02:19,293 --> 00:02:29,853
+On cylinder seals, the Sun god is often shown stepping up between two mountains, with rays rising from his shoulders, at the very moment of dawn.
+
+27
+00:02:30,203 --> 00:02:32,592
+The Sun also gave the year its shape.
+
+28
+00:02:32,942 --> 00:02:41,220
+The long, burning days of summer and the cooler, shorter days of winter told farmers where they were in the cycle of the seasons.
+
+29
+00:02:41,570 --> 00:02:47,287
+Barley was sown in autumn, after the worst heat had passed, and harvested in spring.
+
+30
+00:02:47,637 --> 00:02:50,901
+A family that misread the season could go hungry.
+
+31
+00:02:51,251 --> 00:03:00,403
+So the steady path of the Sun across the sky, day after day and year after year, became the frame on which Sumerian life was built.
+
+32
+00:03:01,753 --> 00:03:06,020
+If the Sun gave the year its shape, the Moon divided it into months.
+
+33
+00:03:06,370 --> 00:03:11,682
+To the Sumerians, the Moon was Nanna, one of the most important gods of all.
+
+34
+00:03:12,032 --> 00:03:13,696
+His great city was Ur.
+
+35
+00:03:14,046 --> 00:03:23,518
+Around four thousand one hundred years ago, King Ur-Namma began a huge stepped temple tower there, a ziggurat, dedicated to Nanna.
+
+36
+00:03:23,868 --> 00:03:27,814
+Its massive lower stages still stand in the desert today.
+
+37
+00:03:28,164 --> 00:03:35,610
+A Sumerian month began on the evening when the thin crescent of the new Moon first appeared in the west after sunset.
+
+38
+00:03:35,960 --> 00:03:38,754
+Priests and officials watched for it carefully.
+
+39
+00:03:39,104 --> 00:03:44,736
+Then, over about twenty-nine and a half days, the Moon grew to full and shrank away again.
+
+40
+00:03:45,086 --> 00:03:48,329
+Festivals, offerings and payments followed this rhythm.
+
+41
+00:03:48,679 --> 00:03:54,823
+One of the most famous people of Ur was a priestess of the Moon god named Enheduanna.
+
+42
+00:03:55,173 --> 00:04:01,040
+She was the daughter of King Sargon of Akkad, and she wrote hymns that were copied for centuries.
+
+43
+00:04:01,390 --> 00:04:05,422
+She is often called the first author in history known by name.
+
+44
+00:04:06,772 --> 00:04:10,164
+When the Sun and Moon were gone, the stars took over.
+
+45
+00:04:10,514 --> 00:04:14,311
+For the Sumerians, the sky was full of divine powers.
+
+46
+00:04:14,661 --> 00:04:18,544
+In fact, the cuneiform sign for the word god was a star.
+
+47
+00:04:18,894 --> 00:04:26,254
+One of the brightest lights of all was the planet Venus, which they linked to Inanna, goddess of love and war.
+
+48
+00:04:26,604 --> 00:04:36,311
+Venus appears as the morning star before sunrise and as the evening star after sunset, and Inanna had both of these faces too.
+
+49
+00:04:36,661 --> 00:04:43,615
+The Sumerians and the peoples who followed them gave names to groups of stars that rose and set through the year.
+
+50
+00:04:43,965 --> 00:04:52,968
+Some of the constellations we still use, like the Bull, the Lion and the Scorpion, have roots in ancient Mesopotamian star lore.
+
+51
+00:04:53,318 --> 00:04:58,993
+The rising of certain stars at dawn could mark seasons as reliably as the Sun.
+
+52
+00:04:59,343 --> 00:05:08,431
+Many centuries later, Babylonian astronomers built on this tradition and recorded the movements of the planets with astonishing precision.
+
+53
+00:05:08,781 --> 00:05:15,031
+But the habit of watching, naming and recording the stars began here, in the cities of Sumer.
+
+54
+00:05:16,381 --> 00:05:18,834
+There was a problem with following the Moon.
+
+55
+00:05:19,184 --> 00:05:25,947
+Twelve lunar months add up to about three hundred fifty-four days, eleven days short of a solar year.
+
+56
+00:05:26,297 --> 00:05:32,164
+After only a few years, a month meant for the barley harvest would drift back into winter.
+
+57
+00:05:32,514 --> 00:05:41,367
+The Sumerians solved this by adding an extra month from time to time, so the lunar calendar stayed in step with the Sun and the seasons.
+
+58
+00:05:41,717 --> 00:05:51,146
+This kind of calendar, which combines the Moon and the Sun, is still used today in the Jewish, Chinese and several other traditional calendars.
+
+59
+00:05:51,496 --> 00:05:59,603
+Each Sumerian city kept its own calendar, with months named after the work of the fields and the festivals of the gods.
+
+60
+00:05:59,953 --> 00:06:11,046
+One of the oldest festivals was the akiti, a new year celebration that in some cities was held twice a year, near the spring and autumn turning points of the Sun.
+
+61
+00:06:11,396 --> 00:06:14,255
+In this way, the sky did not just tell time.
+
+62
+00:06:14,605 --> 00:06:18,914
+It organized work, worship and the life of the whole community.
+
+63
+00:06:20,264 --> 00:06:22,376
+Big cities needed big records.
+
+64
+00:06:22,726 --> 00:06:29,062
+Temples stored grain, paid workers in barley rations and kept track of sheep, cattle and land.
+
+65
+00:06:29,412 --> 00:06:36,921
+To manage all this, scribes in Uruk began pressing marks into clay tablets more than five thousand years ago.
+
+66
+00:06:37,271 --> 00:06:42,797
+These early signs were mostly numbers and objects, the oldest accounts in the world.
+
+67
+00:06:43,147 --> 00:06:50,912
+Over the centuries they developed into cuneiform, a full writing system used for more than three thousand years.
+
+68
+00:06:51,262 --> 00:06:53,374
+Sumerian numbers were special.
+
+69
+00:06:53,724 --> 00:06:55,857
+They counted in groups of sixty.
+
+70
+00:06:56,207 --> 00:07:07,941
+Sixty can be divided evenly by two, three, four, five, six, ten, twelve, fifteen, twenty and thirty, which made it perfect for sharing out grain, land and time.
+
+71
+00:07:08,291 --> 00:07:13,197
+Later Babylonian mathematicians and astronomers built on this system.
+
+72
+00:07:13,547 --> 00:07:22,571
+And that is why, even today, an hour has sixty minutes, a minute has sixty seconds, and a circle has three hundred sixty degrees.
+
+73
+00:07:22,921 --> 00:07:28,511
+Every time you look at a clock, you are using an idea that began with the Sumerians.
+
+74
+00:07:29,861 --> 00:07:35,792
+At the heart of every Sumerian city stood a temple, the house of the god who owned the city.
+
+75
+00:07:36,142 --> 00:07:46,126
+Over time these temples were raised on high platforms, and later rose into ziggurats, stepped towers that brought people closer to the sky.
+
+76
+00:07:46,476 --> 00:07:54,881
+The ruler of a city was the servant of its god, and building or restoring a temple was one of a king's most sacred duties.
+
+77
+00:07:55,231 --> 00:08:02,975
+Around four thousand one hundred years ago, Gudea, ruler of the city of Lagash, recorded a famous dream.
+
+78
+00:08:03,325 --> 00:08:13,522
+In it, a goddess named Nisaba appeared to him studying a clay tablet of the favorable stars, a sign from the heavens for the building of his new temple.
+
+79
+00:08:13,872 --> 00:08:21,296
+Statues of Gudea, carved in hard dark stone, show him with hands folded in prayer, calm and devoted.
+
+80
+00:08:21,646 --> 00:08:29,561
+Ordinary worshippers placed small statues of themselves in the temples too, with wide open eyes fixed on the gods.
+
+81
+00:08:29,911 --> 00:08:34,711
+Many scholars think they were meant to keep praying for their owners, day and night.
+
+82
+00:08:36,061 --> 00:08:38,130
+Sumer did not last forever.
+
+83
+00:08:38,480 --> 00:08:50,150
+Its cities fought each other, were conquered by the Akkadians, rose again under the kings of Ur, and finally faded into the Babylonian world around four thousand years ago.
+
+84
+00:08:50,500 --> 00:08:53,358
+The Sumerian language stopped being spoken.
+
+85
+00:08:53,708 --> 00:09:00,471
+But it lived on in writing, as a sacred and scholarly language, for almost two thousand more years.
+
+86
+00:09:00,821 --> 00:09:05,152
+And the ideas of Sumer spread far beyond the land between the rivers.
+
+87
+00:09:05,502 --> 00:09:08,147
+The calendar that joins the Moon and the Sun.
+
+88
+00:09:08,497 --> 00:09:10,076
+Counting in sixties.
+
+89
+00:09:10,426 --> 00:09:11,791
+Writing on clay.
+
+90
+00:09:12,141 --> 00:09:14,488
+The first careful records of the sky.
+
+91
+00:09:14,838 --> 00:09:19,680
+The belief that the heavens hold an order that human beings can learn to read.
+
+92
+00:09:20,030 --> 00:09:28,244
+Babylonians, Greeks, Persians, Arabs and Europeans all inherited pieces of this knowledge, and passed them on to us.
+
+93
+00:09:29,594 --> 00:09:38,874
+Today the ruins of Ur stand silent in the desert, and the night sky above them looks almost exactly as it did five thousand years ago.
+
+94
+00:09:39,224 --> 00:09:40,845
+The same crescent Moon.
+
+95
+00:09:41,195 --> 00:09:42,838
+The same bright Venus.
+
+96
+00:09:43,188 --> 00:09:45,705
+The same stars rising with the seasons.
+
+97
+00:09:46,055 --> 00:09:50,365
+The Sumerians could not have known how far their ideas would travel.
+
+98
+00:09:50,715 --> 00:09:56,773
+But every calendar, every clock and every map of the stars carries a small piece of their world.
+
+99
+00:09:57,123 --> 00:10:08,067
+If you enjoyed this journey into the ancient past, subscribe to Stars and Ancients, and tell us in the comments which ancient civilization we should explore next.
+
