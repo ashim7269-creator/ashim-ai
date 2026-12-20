@@ -1,0 +1,600 @@
+1
+00:00:00,500 --> 00:00:07,180
+Somewhere in a quiet arm of the Milky Way, one ordinary star holds together a family of worlds.
+
+2
+00:00:07,530 --> 00:00:09,750
+Rocky planets scorched by sunlight.
+
+3
+00:00:10,100 --> 00:00:14,060
+Giant spheres of gas wrapped in storms larger than Earth.
+
+4
+00:00:14,410 --> 00:00:21,280
+Moons with hidden oceans, and frozen bodies drifting in the dark, billions of kilometers away.
+
+5
+00:00:21,630 --> 00:00:23,470
+This is our solar system.
+
+6
+00:00:23,820 --> 00:00:29,510
+Over the last sixty years, robotic explorers have visited every one of its planets.
+
+7
+00:00:29,860 --> 00:00:37,480
+They have flown past them, orbited them, landed on them, and sent back images that no human eye had ever seen.
+
+8
+00:00:37,830 --> 00:00:40,560
+Today, we are going on a journey through it all.
+
+9
+00:00:40,910 --> 00:00:51,880
+We will start at the blazing center, travel outward planet by planet, and end at the very edge, where the Sun's influence finally fades into interstellar space.
+
+10
+00:00:52,230 --> 00:00:53,380
+Let's begin.
+
+11
+00:00:54,728 --> 00:00:56,688
+Everything starts with the Sun.
+
+12
+00:00:57,038 --> 00:01:02,478
+It holds more than ninety nine point eight percent of all the mass in the solar system.
+
+13
+00:01:02,828 --> 00:01:06,368
+You could fit about one point three million Earths inside it.
+
+14
+00:01:06,718 --> 00:01:18,158
+At its core, the temperature reaches around fifteen million degrees Celsius, and the pressure is so immense that hydrogen atoms are forced together to form helium.
+
+15
+00:01:18,508 --> 00:01:24,888
+This process, nuclear fusion, releases the energy that lights and warms every world around it.
+
+16
+00:01:25,238 --> 00:01:31,698
+The light leaving the Sun's surface right now takes about eight minutes and twenty seconds to reach Earth.
+
+17
+00:01:32,048 --> 00:01:33,838
+But the Sun is not calm.
+
+18
+00:01:34,188 --> 00:01:38,988
+Its surface boils with plasma, twisted by powerful magnetic fields.
+
+19
+00:01:39,338 --> 00:01:48,388
+Sometimes those fields snap and reconnect, unleashing solar flares and launching billions of tons of charged particles into space.
+
+20
+00:01:48,738 --> 00:02:08,448
+NASA's Solar Dynamics Observatory has watched the Sun almost without a break since twenty ten, and in twenty twenty four the Parker Solar Probe made its closest pass yet, flying within about six million kilometers of the solar surface, closer than any human-made object has ever been.
+
+21
+00:02:08,798 --> 00:02:14,838
+The Sun is about four point six billion years old, and it is roughly halfway through its life.
+
+22
+00:02:16,186 --> 00:02:21,516
+The first world we meet is Mercury, the smallest planet and the closest to the Sun.
+
+23
+00:02:21,866 --> 00:02:27,586
+It races around its star once every eighty eight days, faster than any other planet.
+
+24
+00:02:27,936 --> 00:02:29,646
+Yet it spins slowly.
+
+25
+00:02:29,996 --> 00:02:37,096
+A single day on Mercury, from one sunrise to the next, lasts about one hundred seventy six Earth days.
+
+26
+00:02:37,446 --> 00:02:42,186
+With almost no atmosphere to hold heat, Mercury lives in extremes.
+
+27
+00:02:42,536 --> 00:02:49,656
+On the day side, temperatures climb to around four hundred thirty degrees Celsius, hot enough to melt lead.
+
+28
+00:02:50,006 --> 00:02:53,056
+At night, they plunge to minus one hundred eighty.
+
+29
+00:02:53,406 --> 00:03:00,216
+Its surface is covered with craters, scarred by billions of years of impacts, much like our own Moon.
+
+30
+00:03:00,566 --> 00:03:08,036
+NASA's MESSENGER spacecraft orbited Mercury from twenty eleven to twenty fifteen, mapping the entire planet.
+
+31
+00:03:08,386 --> 00:03:17,556
+It found something surprising: water ice, hiding in permanently shadowed craters near the poles, on the planet closest to the Sun.
+
+32
+00:03:18,905 --> 00:03:20,375
+Next comes Venus.
+
+33
+00:03:20,725 --> 00:03:24,015
+In size and mass, it is almost Earth's twin.
+
+34
+00:03:24,365 --> 00:03:27,815
+But it is the most hostile planet in the solar system.
+
+35
+00:03:28,165 --> 00:03:35,765
+Venus is wrapped in a thick atmosphere made mostly of carbon dioxide, with clouds of sulfuric acid.
+
+36
+00:03:36,115 --> 00:03:39,975
+That atmosphere traps heat in a runaway greenhouse effect.
+
+37
+00:03:40,325 --> 00:03:50,775
+The surface temperature is around four hundred sixty five degrees Celsius, making Venus hotter than Mercury, even though it is nearly twice as far from the Sun.
+
+38
+00:03:51,125 --> 00:03:59,745
+The air pressure at the surface is about ninety times what we feel on Earth, similar to being nearly a kilometer deep in the ocean.
+
+39
+00:04:00,095 --> 00:04:10,545
+Venus also spins backwards compared to most planets, and so slowly that one rotation takes two hundred forty three Earth days, longer than its year.
+
+40
+00:04:10,895 --> 00:04:18,855
+Because the clouds hide the surface, NASA's Magellan spacecraft used radar to map it in the early nineteen nineties.
+
+41
+00:04:19,205 --> 00:04:24,685
+It revealed vast volcanic plains, mountains, and thousands of volcanoes.
+
+42
+00:04:25,035 --> 00:04:31,565
+Some scientists think Venus may once have had oceans, before it turned into the furnace we see today.
+
+43
+00:04:32,918 --> 00:04:34,668
+And then, the third planet.
+
+44
+00:04:35,018 --> 00:04:35,808
+Earth.
+
+45
+00:04:36,158 --> 00:04:41,488
+From space, it is a blue and white marble, covered seventy one percent by water.
+
+46
+00:04:41,838 --> 00:04:52,148
+It sits at just the right distance from the Sun for liquid water to exist on its surface, and it is the only place in the universe where we know life exists.
+
+47
+00:04:52,498 --> 00:05:00,768
+A magnetic field, generated by its molten iron core, shields it from the harshest particles of the solar wind.
+
+48
+00:05:01,118 --> 00:05:06,048
+Its atmosphere of nitrogen and oxygen keeps it warm and breathable.
+
+49
+00:05:06,398 --> 00:05:16,788
+Astronauts on the International Space Station circle this world about every ninety minutes, watching sixteen sunrises and sixteen sunsets every day.
+
+50
+00:05:17,138 --> 00:05:23,178
+Many of them describe the same feeling: how thin and fragile the atmosphere looks from above.
+
+51
+00:05:23,528 --> 00:05:25,408
+Earth does not travel alone.
+
+52
+00:05:25,758 --> 00:05:31,068
+The Moon, our only natural satellite, is about one quarter of Earth's width.
+
+53
+00:05:31,418 --> 00:05:36,048
+It most likely formed after a giant impact early in Earth's history.
+
+54
+00:05:36,398 --> 00:05:41,198
+Its gravity drives the ocean tides and steadies the tilt of our planet.
+
+55
+00:05:41,548 --> 00:05:47,708
+Between nineteen sixty nine and nineteen seventy two, twelve astronauts walked on its surface.
+
+56
+00:05:48,058 --> 00:05:52,438
+And with NASA's Artemis program, humans are preparing to return.
+
+57
+00:05:53,783 --> 00:05:56,663
+Beyond Earth lies Mars, the red planet.
+
+58
+00:05:57,013 --> 00:06:01,513
+Its color comes from iron oxide, rust, in its dust and rocks.
+
+59
+00:06:01,863 --> 00:06:12,143
+Mars is about half the size of Earth, with a thin atmosphere of carbon dioxide and an average temperature around minus sixty degrees Celsius.
+
+60
+00:06:12,493 --> 00:06:14,563
+But it is a world of giants.
+
+61
+00:06:14,913 --> 00:06:22,593
+Olympus Mons is the tallest volcano in the solar system, roughly two and a half times the height of Mount Everest.
+
+62
+00:06:22,943 --> 00:06:31,523
+Valles Marineris is a canyon system about four thousand kilometers long, long enough to stretch across the United States.
+
+63
+00:06:31,873 --> 00:06:38,633
+Mars has seasons, polar ice caps, and dust storms that can sometimes cover the entire planet.
+
+64
+00:06:38,983 --> 00:06:44,023
+Billions of years ago, it was likely warmer and wetter, with rivers and lakes.
+
+65
+00:06:44,373 --> 00:06:48,043
+That is why it is the most explored planet beyond Earth.
+
+66
+00:06:48,393 --> 00:06:56,223
+NASA's rovers, Sojourner, Spirit, Opportunity, Curiosity, and Perseverance, have driven across its surface.
+
+67
+00:06:56,573 --> 00:07:07,533
+Perseverance landed in Jezero Crater in twenty twenty one, an ancient lake bed, and has been collecting rock samples that may one day be brought back to Earth.
+
+68
+00:07:07,883 --> 00:07:15,653
+It even carried a small helicopter, Ingenuity, which made the first powered, controlled flight on another planet.
+
+69
+00:07:16,999 --> 00:07:24,569
+Past Mars, we cross the asteroid belt, a wide ring of rocky leftovers from the birth of the solar system.
+
+70
+00:07:24,919 --> 00:07:29,149
+Movies often show it as a crowded field of tumbling boulders.
+
+71
+00:07:29,499 --> 00:07:35,189
+In reality, the asteroids are so spread out that spacecraft pass through without trouble.
+
+72
+00:07:35,539 --> 00:07:42,599
+Millions of objects orbit here, but all of them together add up to only a few percent of the mass of our Moon.
+
+73
+00:07:42,949 --> 00:07:48,969
+The largest is Ceres, a dwarf planet about nine hundred forty kilometers across.
+
+74
+00:07:49,319 --> 00:08:00,689
+NASA's Dawn mission orbited both Ceres and the giant asteroid Vesta, revealing bright salt deposits on Ceres that hint at salty water below its surface.
+
+75
+00:08:01,039 --> 00:08:03,239
+Asteroids are time capsules.
+
+76
+00:08:03,589 --> 00:08:17,139
+In twenty twenty three, NASA's OSIRIS-REx mission delivered a sample from the asteroid Bennu back to Earth, and scientists found carbon, water-bearing minerals, and building blocks of life inside it.
+
+77
+00:08:18,484 --> 00:08:20,314
+Now we reach the giants.
+
+78
+00:08:20,664 --> 00:08:23,574
+Jupiter is the largest planet by far.
+
+79
+00:08:23,924 --> 00:08:31,854
+It is more than twice as massive as all the other planets combined, and about eleven Earths would fit across its face.
+
+80
+00:08:32,204 --> 00:08:34,554
+Jupiter has no solid surface.
+
+81
+00:08:34,904 --> 00:08:44,414
+It is a vast ball of hydrogen and helium, striped with bands of clouds moving in opposite directions at hundreds of kilometers per hour.
+
+82
+00:08:44,764 --> 00:08:55,494
+Its most famous feature is the Great Red Spot, a storm wider than Earth that has been raging for at least one hundred fifty years and probably much longer.
+
+83
+00:08:55,844 --> 00:09:01,864
+Jupiter also spins faster than any other planet: a day lasts less than ten hours.
+
+84
+00:09:02,214 --> 00:09:12,364
+NASA's Juno spacecraft has been orbiting Jupiter since twenty sixteen, diving close over its poles and revealing clusters of giant cyclones.
+
+85
+00:09:12,714 --> 00:09:18,304
+Jupiter is also the center of a miniature system, with nearly a hundred known moons.
+
+86
+00:09:18,654 --> 00:09:21,474
+Io is the most volcanic world we know.
+
+87
+00:09:21,824 --> 00:09:24,964
+Ganymede is larger than the planet Mercury.
+
+88
+00:09:25,314 --> 00:09:34,204
+And Europa hides a global ocean of salt water beneath its icy crust, possibly with more water than all of Earth's oceans.
+
+89
+00:09:34,554 --> 00:09:42,344
+NASA's Europa Clipper, launched in twenty twenty four, is on its way to study whether that ocean could support life.
+
+90
+00:09:43,693 --> 00:09:46,983
+Next is Saturn, the jewel of the solar system.
+
+91
+00:09:47,333 --> 00:09:55,113
+Its rings stretch hundreds of thousands of kilometers wide, yet in most places they are only about ten meters thick.
+
+92
+00:09:55,463 --> 00:10:01,713
+They are made of countless pieces of water ice, from tiny grains to chunks as big as houses.
+
+93
+00:10:02,063 --> 00:10:08,803
+Saturn itself is a gas giant, mostly hydrogen and helium, and it is the least dense planet.
+
+94
+00:10:09,153 --> 00:10:12,033
+On average, it is less dense than water.
+
+95
+00:10:12,383 --> 00:10:18,573
+At its north pole spins a strange, six-sided cloud pattern, a hexagon wider than Earth.
+
+96
+00:10:18,923 --> 00:10:31,343
+NASA's Cassini spacecraft orbited Saturn for thirteen years, from two thousand four to twenty seventeen, before diving into the planet's atmosphere in a final, planned plunge.
+
+97
+00:10:31,693 --> 00:10:38,643
+Cassini also studied Saturn's moons, and more than two hundred seventy of them have now been identified.
+
+98
+00:10:38,993 --> 00:10:44,183
+Titan, the largest, has a thick atmosphere and lakes and seas of liquid methane.
+
+99
+00:10:44,533 --> 00:10:52,253
+Enceladus, a small icy moon, shoots giant plumes of water into space from an ocean beneath its surface.
+
+100
+00:10:52,603 --> 00:11:00,453
+NASA's Dragonfly mission, a nuclear-powered drone, is planned to fly through Titan's skies in the twenty thirties.
+
+101
+00:11:01,802 --> 00:11:06,132
+Beyond Saturn, the Sun becomes a bright star in a dark sky.
+
+102
+00:11:06,482 --> 00:11:08,552
+Here we find the ice giants.
+
+103
+00:11:08,902 --> 00:11:18,842
+Uranus is about four times wider than Earth, and its blue green color comes from methane gas in its atmosphere, which absorbs red light.
+
+104
+00:11:19,192 --> 00:11:25,232
+Uranus is the strangest-looking planet in one way: it rolls around the Sun on its side.
+
+105
+00:11:25,582 --> 00:11:32,812
+Its axis is tilted by about ninety eight degrees, probably because of a massive collision long ago.
+
+106
+00:11:33,162 --> 00:11:35,082
+That gives it extreme seasons.
+
+107
+00:11:35,432 --> 00:11:42,282
+Each pole gets about forty two years of continuous sunlight, followed by forty two years of darkness.
+
+108
+00:11:42,632 --> 00:11:51,592
+Uranus is the coldest planet in the solar system, with cloud top temperatures near minus two hundred twenty four degrees Celsius.
+
+109
+00:11:51,942 --> 00:11:59,362
+It has faint rings and at least twenty eight known moons, named after characters from Shakespeare and Alexander Pope.
+
+110
+00:11:59,712 --> 00:12:06,522
+Only one spacecraft has ever visited it: Voyager 2, which flew past in nineteen eighty six.
+
+111
+00:12:07,870 --> 00:12:14,060
+The eighth and most distant planet is Neptune, about thirty times farther from the Sun than Earth.
+
+112
+00:12:14,410 --> 00:12:17,180
+Sunlight takes more than four hours to reach it.
+
+113
+00:12:17,530 --> 00:12:21,860
+A single Neptune year lasts one hundred sixty five Earth years.
+
+114
+00:12:22,210 --> 00:12:27,180
+Since its discovery in eighteen forty six, it has completed just one orbit.
+
+115
+00:12:27,530 --> 00:12:32,840
+Neptune is a deep blue world, and it is the windiest place in the solar system.
+
+116
+00:12:33,190 --> 00:12:39,740
+Its winds can reach about two thousand kilometers per hour, faster than the speed of sound on Earth.
+
+117
+00:12:40,090 --> 00:12:44,720
+Neptune was the first planet found by mathematics before it was seen.
+
+118
+00:12:45,070 --> 00:12:55,930
+Astronomers noticed that Uranus was being pulled slightly off course, calculated where an unseen planet should be, and found Neptune almost exactly there.
+
+119
+00:12:56,280 --> 00:13:04,050
+Its largest moon, Triton, orbits backwards and has geysers that blast nitrogen gas from its frozen surface.
+
+120
+00:13:04,400 --> 00:13:07,720
+Triton may be a captured object from the Kuiper Belt.
+
+121
+00:13:08,070 --> 00:13:14,820
+Like Uranus, Neptune has been visited only once, by Voyager 2 in nineteen eighty nine.
+
+122
+00:13:16,165 --> 00:13:24,425
+Beyond Neptune lies the Kuiper Belt, a vast region of icy bodies left over from the formation of the planets.
+
+123
+00:13:24,775 --> 00:13:27,305
+Its most famous resident is Pluto.
+
+124
+00:13:27,655 --> 00:13:38,535
+Discovered in nineteen thirty, Pluto was called the ninth planet for seventy six years, until astronomers reclassified it as a dwarf planet in two thousand six.
+
+125
+00:13:38,885 --> 00:13:47,825
+In twenty fifteen, NASA's New Horizons spacecraft flew past Pluto and showed us a world far more active than anyone expected.
+
+126
+00:13:48,175 --> 00:14:02,895
+Pluto has mountains of water ice as tall as the Rockies, a blue hazy atmosphere, and a huge heart-shaped plain of frozen nitrogen, named Tombaugh Regio after Clyde Tombaugh, who discovered Pluto.
+
+127
+00:14:03,245 --> 00:14:09,475
+Its largest moon, Charon, is so big that the two bodies orbit a point in space between them.
+
+128
+00:14:09,825 --> 00:14:17,505
+New Horizons kept going, and in twenty nineteen it flew past Arrokoth, a small, snowman-shaped object.
+
+129
+00:14:17,855 --> 00:14:25,775
+It is the most distant and most primitive world ever explored up close, a frozen relic from the dawn of the solar system.
+
+130
+00:14:27,122 --> 00:14:29,552
+So where does the solar system end?
+
+131
+00:14:29,902 --> 00:14:35,062
+The Sun constantly blows out a stream of charged particles called the solar wind.
+
+132
+00:14:35,412 --> 00:14:39,302
+It carves a giant bubble in space, called the heliosphere.
+
+133
+00:14:39,652 --> 00:14:44,902
+At its edge, the heliopause, the solar wind meets the wind from other stars.
+
+134
+00:14:45,252 --> 00:14:53,542
+In twenty twelve, Voyager 1 crossed that boundary and became the first human-made object to enter interstellar space.
+
+135
+00:14:53,892 --> 00:14:56,692
+Voyager 2 followed in twenty eighteen.
+
+136
+00:14:57,042 --> 00:15:05,192
+Both were launched in nineteen seventy seven, and both still send faint signals home across more than twenty billion kilometers.
+
+137
+00:15:05,542 --> 00:15:12,112
+They carry Golden Records, with sounds and images of Earth, in case anyone ever finds them.
+
+138
+00:15:12,462 --> 00:15:17,002
+But even beyond the heliopause, the Sun's gravity still reaches out.
+
+139
+00:15:17,352 --> 00:15:26,972
+Far beyond, scientists believe there is the Oort Cloud, a giant shell of icy bodies that may stretch more than a light year from the Sun.
+
+140
+00:15:27,322 --> 00:15:30,722
+Many long-period comets are thought to come from there.
+
+141
+00:15:31,072 --> 00:15:39,362
+It would take Voyager about three hundred years just to reach its inner edge, and perhaps thirty thousand years to pass through it.
+
+142
+00:15:40,717 --> 00:15:49,267
+In nineteen ninety, as Voyager 1 was leaving the planets behind, it turned its camera around and took a final picture of home.
+
+143
+00:15:49,617 --> 00:15:57,797
+From six billion kilometers away, Earth was just a tiny dot, less than a single pixel, floating in a beam of sunlight.
+
+144
+00:15:58,147 --> 00:16:00,087
+It is called the Pale Blue Dot.
+
+145
+00:16:00,437 --> 00:16:03,937
+Every person who has ever lived, lived on that dot.
+
+146
+00:16:04,287 --> 00:16:07,947
+Our solar system is vast, violent, and beautiful.
+
+147
+00:16:08,297 --> 00:16:20,167
+We have explored only a small part of it, and every mission brings new surprises: hidden oceans, active volcanoes, and the ingredients of life on distant worlds.
+
+148
+00:16:20,517 --> 00:16:22,457
+The journey is far from over.
+
+149
+00:16:22,807 --> 00:16:32,877
+If you enjoyed this trip through the solar system, subscribe for more space exploration, and tell us in the comments which world you would most like to visit.
+
+150
+00:16:33,227 --> 00:16:34,737
+Thanks for watching.
+
