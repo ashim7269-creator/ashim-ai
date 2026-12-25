@@ -1,5 +1,5 @@
 // ASHIM AI service worker: сначала сеть (всегда свежая версия), кэш — если нет интернета.
-const CACHE = 'ashim-v7';
+const CACHE = 'ashim-v8';
 const SHELL = [
   './', './index.html', './privacy.html', './manifest.webmanifest', './icon.svg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
