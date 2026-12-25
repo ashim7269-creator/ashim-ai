@@ -302,7 +302,7 @@ const RUNNABLE={js:'javascript',javascript:'javascript',python:'python',py:'pyth
 const fixFences=t=>String(t).replace(/```([\w+-]+)[ \t]*\n[ \t]*```([\w+-]+)[ \t]*\n/g,'```$2\n');
 function md(src){
  const blocks=[],maths=[];
- let s=esc(fixFences(src)).replace(/```([\w+-]*)[^\n]*\n?([\s\S]*?)(?:```|$)/g,(_,lg,c)=>{lg=(lg||'').toLowerCase();const code=c.replace(/\n$/,'');
+ let s=esc(fixFences(src)).replace(/```([\w+-]*)[^\n]*\n?([\s\S]*?)(?:```|$)/g,(_,lg,c)=>{lg=(lg||'').toLowerCase();const code=c.replace(/\n$/,'');if(!code.trim())return '';
   const prev=lg==='html'||(lg==='svg'||lg==='xml')&&/^\s*&lt;svg/i.test(code)||(!lg&&/^\s*&lt;!doctype html/i.test(code));const run=RUNNABLE[lg];
   blocks.push('<div class="code" data-lang="'+(prev?(lg==='html'||!lg?'html':'svg'):run||esc(lg))+'"><div class="code-bar"><span>'+esc(lg||'код')+'</span>'+(prev?'<button class="prev" type="button">▶ Открыть</button>':'')+(run?'<button class="run" type="button">▶ Запустить</button>':'')+'<button class="cpy" type="button">Копировать</button></div><pre><code>'+code+'</code></pre></div>');return '\u0000'+(blocks.length-1)+'\u0000'});
  s=s.replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|(^|[^\w$\\])\$(?![\s\d])([^$\n]{0,300}?[^\s$\\])\$(?![\w$])/g,(m,a,b,c,pre,d)=>{
@@ -900,7 +900,8 @@ function runText(r){const out=(r.out||'').trim();if(r.ok)return out||'(код в
 
 // --- Предпросмотр HTML (артефакты) ---
 const ART_CSP='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' \'unsafe-eval\' https:; style-src \'unsafe-inline\' https:; img-src https: data: blob:; font-src https: data:; media-src https: data: blob:; connect-src \'none\'; frame-src \'none\'">';
-function withCsp(h){h=String(h);if(/<head[^>]*>/i.test(h))return h.replace(/<head[^>]*>/i,m=>m+ART_CSP);if(/<html[^>]*>/i.test(h))return h.replace(/<html[^>]*>/i,m=>m+'<head>'+ART_CSP+'</head>');return ART_CSP+h}
+const ART_SHIM='<script>(function(){function mk(){var d={};return{getItem:function(k){return k in d?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}["localStorage","sessionStorage"].forEach(function(n){try{window[n].getItem("x")}catch(e){try{Object.defineProperty(window,n,{value:mk(),configurable:true})}catch(_){}}})})()<\/script>';
+function withCsp(h){h=String(h);if(/<head[^>]*>/i.test(h))return h.replace(/<head[^>]*>/i,m=>m+ART_CSP+ART_SHIM);if(/<html[^>]*>/i.test(h))return h.replace(/<html[^>]*>/i,m=>m+'<head>'+ART_CSP+ART_SHIM+'</head>');return ART_CSP+ART_SHIM+h}
 let artCode='';
 function openArtifact(code,lang){artCode=lang==='svg'&&!/<html/i.test(code)?'<!doctype html><body style="margin:0;display:grid;place-items:center;min-height:100vh;background:#fff">'+code+'</body>':code;
  const f=$('artFrame');f.srcdoc=withCsp(artCode);$('artModal').classList.remove('hidden');document.body.classList.add('modal-open')}
