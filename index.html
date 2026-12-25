@@ -172,7 +172,7 @@ textarea.field{width:100%;min-height:110px;resize:vertical}.primary{padding:13px
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <nav class="bottom" aria-label="Разделы"><div class="nav"><button class="active" data-tab="home" onclick="show('home')"><i aria-hidden="true">⌂</i>Главная</button><button data-tab="chat" onclick="show('chat')"><i aria-hidden="true">◉</i>Чат</button><button data-tab="image" onclick="show('image')"><i aria-hidden="true">▧</i>Создать</button><button data-tab="tools" onclick="show('tools')"><i aria-hidden="true">✳</i>Инструменты</button><button data-tab="settings" onclick="show('settings')"><i aria-hidden="true">⚙</i>Настройки</button></div></nav>
 <script>
-const VERSION='1.4';
+const VERSION='1.4.1';
 const PERSONAS={
  default:{t:'Универсальный помощник',s:''},
  teacher:{t:'Учитель: объясняет по шагам',s:'Act as a patient teacher: explain step by step in simple words with everyday examples, one idea at a time, and end with a short question to check understanding.'},
@@ -500,22 +500,46 @@ function fillImgModels(){const sel=$('imgModel'),cur=LS.get('ashim_img_model',FR
  if(d&&d.list.length){const g=document.createElement('optgroup');g.label='OpenRouter (твой ключ)';d.list.forEach(m=>add(g,m.id,m.name+(m.free?' · бесплатно':m.img?' · ≈$'+(+m.img.toFixed(4))+' за картинку':' · платно')));sel.appendChild(g)}
  if(![...sel.options].some(o=>o.value===cur))add(sel,cur,cur);sel.value=cur;updImgNote()}
 function updImgNote(){const id=$('imgModel').value,m=imgInfo(id),n=$('imgNote');
- if(id===FREE_IMG)n.textContent='Бесплатный сервис: картинка появляется за 20–60 секунд, не чаще одной в минуту, иногда сервис занят.';
+ if(id===FREE_IMG)n.textContent='Бесплатный сервис: картинка появляется за 20–60 секунд, не чаще одной примерно в 45 секунд. Описание на русском приложение само переведёт на английский (если добавлен ключ OpenRouter).';
  else if(m&&m.free)n.textContent='Бесплатная модель OpenRouter.';
  else n.textContent='⚠️ Платно: деньги списываются с баланса OpenRouter'+(m&&m.img?' (около $'+(+m.img.toFixed(4))+' за картинку)':'')+'. Точная цена появится под картинкой.'}
-let imgInit=false;function initImgUI(){if(imgInit)return;imgInit=true;fillImgModels();$('imgModel').onchange=e=>{LS.set('ashim_img_model',e.target.value);updImgNote()};
+let imgInit=false;function initImgUI(){if(imgInit)return;imgInit=true;fillImgModels();$('imgModel').onchange=e=>{LS.set('ashim_img_model',e.target.value);updImgNote();freeCountdown()};freeCountdown();
  const d=getImgModels();if((!d||Date.now()-d.ts>864e5)&&LS.get('ashim_openrouter_key'))loadImgModels(true)}
 const DIMS={'1:1':[1024,1024],'9:16':[768,1344],'16:9':[1344,768],'3:4':[896,1184]};
-let imgBusy=false;const gallery=[];
+let imgBusy=false;const gallery=[];const FREE_WAIT=50000;
+function freeWaitLeft(){return (+LS.get('ashim_free_img_ts','0'))+FREE_WAIT-Date.now()}
+let freeT=0;function freeCountdown(){clearInterval(freeT);const b=$('imgGo');const tick=()=>{const left=freeWaitLeft();const free=$('imgModel').value===FREE_IMG;
+ if(left>0&&free&&!imgBusy){b.disabled=true;b.textContent='Следующая бесплатная картинка через '+Math.ceil(left/1000)+' с'}else{if(!imgBusy)b.disabled=false;b.textContent='Создать картинку';if(left<=0||!free)clearInterval(freeT)}};tick();freeT=setInterval(tick,1000)}
 function imgDone(msg){imgBusy=false;$('imgGo').disabled=false;$('imgStatus').textContent=msg||''}
 async function genImage(){if(imgBusy)return;const p=$('imgprompt').value.trim();if(!p){$('imgprompt').focus();toast('Сначала опиши картинку');return}
  const model=$('imgModel').value,ar=$('imgAspect').value,st=$('imgStatus');
- if(model===FREE_IMG){const [w,h]=DIMS[ar]||DIMS['1:1'];const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(p.slice(0,800))+'?width='+w+'&height='+h+'&seed='+Math.floor(Math.random()*1e9)+'&nologo=true';
-  imgBusy=true;$('imgGo').disabled=true;st.innerHTML=spinner+'Рисую бесплатно, это может занять до минуты…';let fin=false;
-  const im=new Image();const to=setTimeout(()=>{if(!fin){fin=true;im.src='';imgDone('Бесплатный сервис не ответил за 2 минуты. Попробуй ещё раз позже или выбери модель OpenRouter.')}},120000);
-  im.onload=()=>{if(fin)return;fin=true;clearTimeout(to);addImg({src:url,prompt:p,model:'Pollinations (бесплатно)',remote:true});imgDone('Готово!')};
-  im.onerror=()=>{if(fin)return;fin=true;clearTimeout(to);imgDone('Бесплатный сервис сейчас занят или исчерпан лимит (одна картинка в минуту). Подожди минуту или выбери модель OpenRouter.')};
-  im.src=url;return}
+ if(model===FREE_IMG){
+  const left=freeWaitLeft();if(left>0){st.textContent='Бесплатный сервис даёт одну картинку примерно в 45 секунд. Подожди ещё '+Math.ceil(left/1000)+' с.';freeCountdown();return}
+  imgBusy=true;$('imgGo').disabled=true;
+  let ep=p;
+  if(/[^\x00-\x7F]/.test(p)){
+   if(LS.get('ashim_openrouter_key')){st.innerHTML=spinner+'Перевожу описание на английский…';
+    try{ep=(await askAI('Translate the user text into a short, clear English prompt for an AI image generator. Keep every detail and the main subject first. Output only the English prompt, nothing else.',[{role:'user',content:p}],()=>{})).trim().replace(/^["«]|["»]$/g,'')}catch(e){ep=p}}
+   else st.textContent='Совет: без ключа OpenRouter описание на русском понимается хуже, лучше писать по-английски.'}
+  const [w,h]=DIMS[ar]||DIMS['1:1'];const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(ep.slice(0,800))+'?width='+w+'&height='+h+'&seed='+Math.floor(Math.random()*1e9)+'&nologo=true';
+  st.innerHTML=spinner+'Рисую бесплатно, это может занять до минуты…'+(ep!==p?'<br><small>Описание для нейросети: '+esc(ep.slice(0,160))+'</small>':'');
+  LS.set('ashim_free_img_ts',String(Date.now()));
+  const LIMIT_MSG='Бесплатный лимит: одна картинка примерно в 45 секунд. Подожди немного и попробуй снова, или выбери модель OpenRouter.';
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),120000);
+  try{const r=await fetch(url,{signal:ctl.signal});clearTimeout(to);
+   if(r.status===402||r.status===429){imgDone(LIMIT_MSG);freeCountdown();return}
+   if(!r.ok){imgDone('Бесплатный сервис сейчас не отвечает (ошибка '+r.status+'). Попробуй позже или выбери модель OpenRouter.');freeCountdown();return}
+   const ct=r.headers.get('content-type')||'';const b=await r.blob();
+   if(!/^image\//.test(ct||b.type)){imgDone(LIMIT_MSG);freeCountdown();return}
+   addImg({src:URL.createObjectURL(b),frame:url,ext:/png/.test(b.type)?'png':'jpg',prompt:p,model:'Pollinations (бесплатно)'});imgDone('Готово!');freeCountdown()}
+  catch(e){clearTimeout(to);
+   if(e.name==='AbortError'){imgDone('Бесплатный сервис не ответил за 2 минуты. Попробуй ещё раз позже или выбери модель OpenRouter.');freeCountdown();return}
+   // запасной путь, если браузер не дал прочитать ответ напрямую
+   const im=new Image();let fin=false;const to2=setTimeout(()=>{if(!fin){fin=true;im.src='';imgDone('Бесплатный сервис не ответил. Попробуй позже.');freeCountdown()}},120000);
+   im.onload=()=>{if(fin)return;fin=true;clearTimeout(to2);const ratio=im.naturalWidth/im.naturalHeight,want=w/h;
+    if(!im.naturalWidth||Math.abs(ratio-want)/want>0.08){imgDone(LIMIT_MSG)}else{addImg({src:url,frame:url,prompt:p,model:'Pollinations (бесплатно)',remote:true});imgDone('Готово!')}freeCountdown()};
+   im.onerror=()=>{if(fin)return;fin=true;clearTimeout(to2);imgDone(LIMIT_MSG);freeCountdown()};im.src=url}
+  return}
  let m=imgInfo(model);
  try{orKey()}catch(e){st.textContent=friendly(e);return}
  if(!m||!m.free){if(!okPaid('img:'+model,'Модель «'+((m&&m.name)||model)+'» платная'+(m&&m.img?' (около $'+(+m.img.toFixed(4))+' за картинку)':'')+'.\nДеньги спишутся с баланса OpenRouter. Создать картинку?'))return}
@@ -531,8 +555,8 @@ function renderGallery(){const g=$('gallery');g.textContent='';
   const cap=document.createElement('div');cap.className='cap';cap.textContent=it.model+(Number(it.cost)>0?' · $'+Number(it.cost).toFixed(4):'');box.appendChild(cap);
   const acts=document.createElement('div');acts.className='acts';
   const a=document.createElement('a');a.href=it.src;a.className='chip';a.style.fontSize='12px';a.style.padding='4px 10px';
-  if(it.remote){a.target='_blank';a.rel='noopener noreferrer';a.textContent='↗ Открыть'}else{a.download='ashim-ai-'+Date.now()+'.png';a.textContent='⬇ Скачать'}
-  const v=document.createElement('button');v.textContent='🎬 В видео';v.onclick=()=>{setStartFrame(it.src);show('video');toast('Картинка станет первым кадром видео')};
+  if(it.remote){a.target='_blank';a.rel='noopener noreferrer';a.textContent='↗ Открыть'}else{a.download='ashim-ai-'+Date.now()+'.'+(it.ext||'png');a.textContent='⬇ Скачать'}
+  const v=document.createElement('button');v.textContent='🎬 В видео';v.onclick=()=>{setStartFrame(it.frame||it.src);show('video');toast('Картинка станет первым кадром видео')};
   acts.append(a,v);box.appendChild(acts);g.appendChild(box)})}
 
 // --- видео ---
