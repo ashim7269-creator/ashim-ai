@@ -62,6 +62,10 @@ main{max-width:720px;margin:auto;padding:16px 16px calc(var(--nav) + 24px)}.hell
 .row{display:flex;gap:8px;margin-top:8px}.row .field{flex:1}.row .chip{white-space:nowrap}
 .check{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px;color:var(--text2)}.check input{width:18px;height:18px;accent-color:var(--accent)}
 .warn{color:var(--warn-text)}
+.seg{display:flex;background:var(--surface2);border:1px solid var(--line2);border-radius:99px;padding:3px;margin:0 0 14px}.seg button{flex:1;border:0;background:none;color:var(--text2);padding:9px;border-radius:99px;cursor:pointer;font-size:14px}.seg button.on{background:var(--accent);color:var(--on-accent);font-weight:700}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.gitem{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}.gitem img,.vitem video{display:block;width:100%;height:auto;background:var(--code)}.gitem .acts,.vitem .acts{padding:0 8px 8px}.gitem .cap{font-size:11px;color:var(--muted);padding:6px 8px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vitem{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:12px}.vitem .cap{font-size:12px;color:var(--muted);padding:8px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line2);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes sp{to{transform:rotate(360deg)}}
 .themes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}.th{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--line2);border-radius:14px;padding:10px;color:var(--text);cursor:pointer;text-align:left}.th.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.sw{width:34px;height:34px;border-radius:10px;flex:none;border:1px solid #ffffff22}
 .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.acts button{background:var(--surface3);border:1px solid var(--line2);color:var(--text2);border-radius:99px;padding:4px 10px;font-size:12px;cursor:pointer}.meta{color:var(--muted);font-size:11px;margin-top:6px}
 .composer{display:flex;gap:8px;align-items:flex-end;position:sticky;bottom:var(--nav);padding:10px 0;background:linear-gradient(transparent,var(--bg) 22%);z-index:2}
@@ -92,8 +96,8 @@ textarea.field{width:100%;min-height:110px;resize:vertical}.primary{padding:13px
  <div class="section-title">ВОЗМОЖНОСТИ</div>
  <div class="grid">
   <button class="tile" onclick="show('chat')"><span class="emoji" aria-hidden="true">💬</span><b>ИИ-чат</b><span>Вопросы, идеи, код, фото</span></button>
-  <button class="tile" onclick="show('image')"><span class="emoji" aria-hidden="true">🎨</span><b>Изображения</b><span>Готовые промпты для генераторов</span></button>
-  <button class="tile" onclick="show('video')"><span class="emoji" aria-hidden="true">🎬</span><b>Видео</b><span>Сценарии и раскадровки</span></button>
+  <button class="tile" onclick="show('image')"><span class="emoji" aria-hidden="true">🎨</span><b>Картинки</b><span>Нарисовать по описанию</span></button>
+  <button class="tile" onclick="show('video')"><span class="emoji" aria-hidden="true">🎬</span><b>Видео</b><span>Ролик до 15 секунд</span></button>
   <button class="tile" onclick="show('tools')"><span class="emoji" aria-hidden="true">🧰</span><b>Инструменты</b><span>Перевод, английский, резюме, бизнес</span></button>
  </div>
  <div class="card"><h3>✨ Быстрый старт</h3><div class="quick"><button class="chip" onclick="preset('Составь план изучения английского на 30 дней')">Изучать английский</button><button class="chip" onclick="preset('Придумай идею короткого мультфильма на 10 секунд')">Придумать мультфильм</button><button class="chip" onclick="preset('Помоги придумать идею заработка с ИИ')">Идеи заработка</button><button class="chip" onclick="preset('Переведи на английский: Привет! Как у тебя дела?')">Перевести фразу</button></div></div>
@@ -108,12 +112,31 @@ textarea.field{width:100%;min-height:110px;resize:vertical}.primary{padding:13px
  <div class="composer"><input type="file" id="imgFile" accept="image/*,.txt,.md,.csv,.json,.srt,.log,.xml,.html,.css,.js,.ts,.py,.java,.kt,.swift,.c,.cpp,.cs,.php,.rb,.go,.sql,.yaml,.yml" class="hidden" onchange="pickImg(this)"><button class="mic" onclick="$('imgFile').click()" aria-label="Прикрепить фото или файл">📎</button><label class="sr" for="prompt">Сообщение</label><textarea id="prompt" rows="1" placeholder="Напиши сообщение…" enterkeyhint="send"></textarea><button class="mic" id="micBtn" onclick="toggleMic()" aria-label="Голосовой ввод">🎤</button><button class="send" id="sendBtn" onclick="send()" aria-label="Отправить">➤</button></div>
 </section>
 <section id="image" class="view">
- <button class="back" onclick="show('home')">← На главную</button><h2 class="pagehead">Создание изображений</h2><p class="muted">Опиши идею — ИИ превратит её в подробный промпт для Midjourney, Stable Diffusion, DALL·E и других генераторов.</p>
- <label class="sr" for="imgprompt">Идея картинки</label><textarea class="field" id="imgprompt" placeholder="Например: милый зелёный дракончик в волшебном лесу, стиль 3D-мультфильма"></textarea><button class="primary" onclick="run('imgprompt','imgout',SYS.img,this)">Подготовить промпт</button><div id="imgout" class="card hidden"></div>
+ <div class="seg" role="tablist"><button class="on" onclick="show('image')" role="tab" aria-selected="true">🎨 Картинка</button><button onclick="show('video')" role="tab" aria-selected="false">🎬 Видео</button></div>
+ <h2 class="pagehead">Создать картинку</h2><p class="muted">Опиши, что нарисовать. Можно по-русски: кнопка «Улучшить описание» сделает подробный английский промпт.</p>
+ <label class="sr" for="imgprompt">Описание картинки</label><textarea class="field" id="imgprompt" placeholder="Например: милый зелёный дракончик в волшебном лесу, стиль 3D-мультфильма"></textarea>
+ <div class="row"><button class="chip" onclick="improvePrompt('imgprompt','image',this)">✨ Улучшить описание</button></div>
+ <label class="muted" for="imgModel" style="display:block;margin-top:12px">Чем рисовать</label><select id="imgModel" class="field" style="width:100%;margin-top:6px"></select>
+ <div class="row"><select id="imgAspect" class="field" aria-label="Формат"><option value="1:1">Квадрат 1:1</option><option value="9:16">Вертикально 9:16</option><option value="16:9">Горизонтально 16:9</option><option value="3:4">Портрет 3:4</option></select><button class="chip" onclick="loadImgModels()">↻ Модели</button></div>
+ <div id="imgNote" class="muted" style="margin-top:8px"></div>
+ <button class="primary" id="imgGo" onclick="genImage()">Создать картинку</button>
+ <div id="imgStatus" class="muted" style="margin-top:10px" role="status"></div>
+ <div id="gallery" class="gallery"></div>
 </section>
 <section id="video" class="view">
- <button class="back" onclick="show('home')">← На главную</button><h2 class="pagehead">Сценарий видео</h2><p class="muted">Опиши идею — получишь сценарий по сценам и промпт для видеогенератора.</p>
- <label class="sr" for="videoprompt">Идея видео</label><textarea class="field" id="videoprompt" placeholder="Например: 10-секундный мультфильм о маленьком роботе, который находит цветок"></textarea><button class="primary" onclick="run('videoprompt','videoout',SYS.vid,this)">Составить сценарий</button><div id="videoout" class="card hidden"></div>
+ <div class="seg" role="tablist"><button onclick="show('image')" role="tab" aria-selected="false">🎨 Картинка</button><button class="on" onclick="show('video')" role="tab" aria-selected="true">🎬 Видео</button></div>
+ <h2 class="pagehead">Создать видео до 15 секунд</h2><p class="muted">Видео делают только платные модели: деньги списываются с твоего баланса OpenRouter. Перед созданием приложение покажет цену и спросит разрешения.</p>
+ <label class="sr" for="vidprompt">Описание видео</label><textarea class="field" id="vidprompt" placeholder="Например: маленький робот находит цветок на Марсе, камера медленно приближается, закат"></textarea>
+ <div class="row"><button class="chip" onclick="improvePrompt('vidprompt','video',this)">✨ Улучшить описание</button></div>
+ <label class="muted" for="vidModel" style="display:block;margin-top:12px">Модель</label><select id="vidModel" class="field" style="width:100%;margin-top:6px"></select>
+ <div class="row"><select id="vidDur" class="field" aria-label="Длина"></select><select id="vidRes" class="field" aria-label="Качество"></select><select id="vidAspect" class="field" aria-label="Формат"></select></div>
+ <label class="check"><input type="checkbox" id="vidAudio"> Со звуком (если модель умеет; обычно дороже)</label>
+ <div id="vidStart" class="quick hidden"><span class="chip">🖼 Начать с картинки <button style="background:none;border:0;color:inherit;cursor:pointer" onclick="clearStartFrame()" aria-label="Убрать картинку">✕</button></span></div>
+ <div class="row"><button class="chip" onclick="$('vidFrameFile').click()">🖼 Начать с моей картинки</button><input type="file" id="vidFrameFile" accept="image/*" class="hidden" onchange="pickStartFrame(this)"><button class="chip" onclick="loadVidModels()">↻ Модели</button></div>
+ <div id="vidPrice" class="muted warn" style="margin-top:10px"></div>
+ <button class="primary" id="vidGo" onclick="genVideo()">Создать видео</button>
+ <div id="vidStatus" class="muted" style="margin-top:10px" role="status"></div>
+ <div id="vidList"></div>
 </section>
 <section id="tools" class="view">
  <button class="back" onclick="show('home')">← На главную</button><h2 class="pagehead">Инструменты</h2><p class="muted">Выбери инструмент, введи текст и нажми «Выполнить».</p>
@@ -147,9 +170,9 @@ textarea.field{width:100%;min-height:110px;resize:vertical}.primary{padding:13px
 </section>
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<nav class="bottom" aria-label="Разделы"><div class="nav"><button class="active" data-tab="home" onclick="show('home')"><i aria-hidden="true">⌂</i>Главная</button><button data-tab="chat" onclick="show('chat')"><i aria-hidden="true">◉</i>Чат</button><button data-tab="image" onclick="show('image')"><i aria-hidden="true">▧</i>Фото</button><button data-tab="tools" onclick="show('tools')"><i aria-hidden="true">✳</i>Инструменты</button><button data-tab="settings" onclick="show('settings')"><i aria-hidden="true">⚙</i>Настройки</button></div></nav>
+<nav class="bottom" aria-label="Разделы"><div class="nav"><button class="active" data-tab="home" onclick="show('home')"><i aria-hidden="true">⌂</i>Главная</button><button data-tab="chat" onclick="show('chat')"><i aria-hidden="true">◉</i>Чат</button><button data-tab="image" onclick="show('image')"><i aria-hidden="true">▧</i>Создать</button><button data-tab="tools" onclick="show('tools')"><i aria-hidden="true">✳</i>Инструменты</button><button data-tab="settings" onclick="show('settings')"><i aria-hidden="true">⚙</i>Настройки</button></div></nav>
 <script>
-const VERSION='1.3';
+const VERSION='1.4';
 const PERSONAS={
  default:{t:'Универсальный помощник',s:''},
  teacher:{t:'Учитель: объясняет по шагам',s:'Act as a patient teacher: explain step by step in simple words with everyday examples, one idea at a time, and end with a short question to check understanding.'},
@@ -168,8 +191,9 @@ const TOOLS={
  tr:{e:'🌍',t:'Переводчик',h:'Перевод текста. Укажи язык: «на английский: …»',d:'Вставь текст и укажи язык перевода.',s:'You are a translator. Translate the text to the language the user asks for (default: English if the text is Russian, otherwise Russian). Output the translation first, then brief notes on tone if useful.'},
  en:{e:'📚',t:'Английский',h:'Практика, исправление ошибок',d:'Напиши фразу или тему для практики.',s:'You are an English tutor. Correct mistakes, explain them simply in the user language, give 3 example sentences and one short exercise.'},
  cv:{e:'💼',t:'Работа и резюме',h:'Резюме, письма, собеседования',d:'Вставь резюме или описание вакансии.',s:'You are a career coach. Improve resumes, write cover letters and prepare interview answers. Be specific and concise.'},
+ sc:{e:'🎬',t:'Сценарий видео',h:'Сцены, тайминг, промпт',d:'Опиши идею ролика.',s:'Write a short video script from the user idea: scenes with timings, camera moves, visuals, voice-over, then one ready-to-paste English prompt for an AI video generator.'},
  bz:{e:'💡',t:'Идеи и бизнес',h:'Мозговой штурм и план',d:'Опиши идею или нишу.',s:'You are a business strategist. Give practical ideas, a short step-by-step plan, risks and the first action for this week.'}};
-const VIEWS=['home','chat','image','video','tools','settings'];
+const VIEWS=['home','chat','image','video','tools','settings'];const NAVTAB={video:'image'};
 let curTool='tr',hist=[],ctrl=null,busy=false,lastModel='',lastUsage=null;
 // Контекст: последние сообщения, но не больше ~24 000 символов
 const ctx=n=>{let a=hist.slice(-n).map(m=>({role:m.role,content:m.content}));let total=0,k=a.length;
@@ -210,7 +234,8 @@ function scrollEnd(){window.scrollTo({top:document.documentElement.scrollHeight}
 function show(id,fromHistory){
  if(!VIEWS.includes(id))id='home';
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
- document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===(NAVTAB[id]||id)));
+ if(id==='image')initImgUI();if(id==='video')initVidUI();
  if(!fromHistory){const st={v:id};try{if(id==='home')window.history.replaceState(st,'',location.pathname+location.search);else if(window.history.state&&window.history.state.v&&window.history.state.v!=='home')window.history.replaceState(st,'','#'+id);else window.history.pushState(st,'','#'+id)}catch(e){}}
  if(id==='settings'){const d=getModels();if(!d||Date.now()-d.ts>864e5)loadModels(true)}
  if(id==='chat'){setTimeout(scrollEnd,0)}else window.scrollTo(0,0)}
@@ -443,6 +468,158 @@ function initSettings(){
  $('userName').value=LS.get('ashim_name');$('userAbout').value=LS.get('ashim_about');
  $('modelSelect').onchange=e=>{LS.set('ashim_model',e.target.value);updModelUI()};$('languageSelect').onchange=e=>LS.set('ashim_lang',e.target.value);
  $('userName').oninput=e=>{LS.set('ashim_name',e.target.value.trim());hello()};$('userAbout').oninput=e=>LS.set('ashim_about',e.target.value.trim());$('ver').textContent='v'+VERSION}
+// ===== Картинки и видео (OpenRouter + бесплатный Pollinations для картинок) =====
+const OR='https://openrouter.ai/api/v1',FREE_IMG='pollinations';
+const spinner='<span class="spin" aria-hidden="true"></span>';
+function orKey(){const k=LS.get('ashim_openrouter_key');if(!k)throw aiError('Нет API-ключа',0,'nokey');return k}
+async function orFetch(path,opt){opt=opt||{};const h={'Authorization':'Bearer '+orKey(),'X-Title':'ASHIM AI'};if(opt.body)h['Content-Type']='application/json';
+ const r=await fetch(OR+path,{method:opt.method||'GET',body:opt.body,headers:h});
+ if(!r.ok){let m='HTTP '+r.status;try{const j=await r.json();m=(j.error&&j.error.message)||m}catch(e){}throw aiError(m,r.status)}return r}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const askedPaid={};
+function okPaid(key,msg){if(askedPaid[key])return true;const ok=confirm(msg);if(ok)askedPaid[key]=1;return ok}
+
+async function improvePrompt(id,kind,btn){const f=$(id),v=f.value.trim();if(!v){f.focus();toast('Сначала напиши идею');return}
+ btn.disabled=true;const old=btn.textContent;btn.textContent='✨ Улучшаю…';
+ try{const ans=await askAI('Rewrite the user idea into ONE vivid, detailed English prompt for an AI '+kind+' generator: subject, action, setting, style, lighting'+(kind==='video'?', camera movement':', composition')+'. Output only the prompt text, no quotes, no title, under 90 words.',[{role:'user',content:v}],()=>{});
+  f.value=ans.trim().replace(/^["«]|["»]$/g,'');toast('Описание улучшено')}
+ catch(e){toast(friendly(e))}btn.disabled=false;btn.textContent=old}
+
+// --- картинки ---
+function getImgModels(){try{const d=JSON.parse(LS.get('ashim_img_models','null'));return d&&Array.isArray(d.list)?d:null}catch(e){return null}}
+const imgInfo=id=>{const d=getImgModels();return d&&d.list.find(m=>m.id===id)};
+async function loadImgModels(quiet){const st=$('imgNote');if(!quiet)st.textContent='Загружаю модели…';
+ try{const [a,b]=await Promise.all([orFetch('/images/models').then(r=>r.json()),fetch(OR+'/models?output_modalities=image').then(r=>r.ok?r.json():{data:[]}).catch(()=>({data:[]}))]);
+  const price={};(b.data||[]).forEach(m=>{if(m&&m.id){const p=m.pricing||{};price[m.id]={img:Number(p.image)||0,any:(Number(p.image)||0)+(Number(p.prompt)||0)+(Number(p.completion)||0)}}});
+  const list=(a.data||[]).filter(m=>m&&m.id).map(m=>{const p=price[m.id];return {id:m.id,name:String(m.name||m.id).slice(0,70),img:p?p.img:0,free:/:free$/.test(m.id)||(!!p&&p.any===0)}}).sort((x,y)=>x.name.localeCompare(y.name));
+  LS.set('ashim_img_models',JSON.stringify({ts:Date.now(),list}));fillImgModels();if(!quiet)st.textContent='Моделей для картинок: '+list.length+'.'}
+ catch(e){if(!quiet)st.textContent='Не удалось загрузить модели: '+friendly(e)}}
+function fillImgModels(){const sel=$('imgModel'),cur=LS.get('ashim_img_model',FREE_IMG),d=getImgModels();sel.innerHTML='';
+ const add=(par,v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;par.appendChild(o)};
+ add(sel,FREE_IMG,'Бесплатно — Pollinations (медленно)');
+ if(d&&d.list.length){const g=document.createElement('optgroup');g.label='OpenRouter (твой ключ)';d.list.forEach(m=>add(g,m.id,m.name+(m.free?' · бесплатно':m.img?' · ≈$'+(+m.img.toFixed(4))+' за картинку':' · платно')));sel.appendChild(g)}
+ if(![...sel.options].some(o=>o.value===cur))add(sel,cur,cur);sel.value=cur;updImgNote()}
+function updImgNote(){const id=$('imgModel').value,m=imgInfo(id),n=$('imgNote');
+ if(id===FREE_IMG)n.textContent='Бесплатный сервис: картинка появляется за 20–60 секунд, не чаще одной в минуту, иногда сервис занят.';
+ else if(m&&m.free)n.textContent='Бесплатная модель OpenRouter.';
+ else n.textContent='⚠️ Платно: деньги списываются с баланса OpenRouter'+(m&&m.img?' (около $'+(+m.img.toFixed(4))+' за картинку)':'')+'. Точная цена появится под картинкой.'}
+let imgInit=false;function initImgUI(){if(imgInit)return;imgInit=true;fillImgModels();$('imgModel').onchange=e=>{LS.set('ashim_img_model',e.target.value);updImgNote()};
+ const d=getImgModels();if((!d||Date.now()-d.ts>864e5)&&LS.get('ashim_openrouter_key'))loadImgModels(true)}
+const DIMS={'1:1':[1024,1024],'9:16':[768,1344],'16:9':[1344,768],'3:4':[896,1184]};
+let imgBusy=false;const gallery=[];
+function imgDone(msg){imgBusy=false;$('imgGo').disabled=false;$('imgStatus').textContent=msg||''}
+async function genImage(){if(imgBusy)return;const p=$('imgprompt').value.trim();if(!p){$('imgprompt').focus();toast('Сначала опиши картинку');return}
+ const model=$('imgModel').value,ar=$('imgAspect').value,st=$('imgStatus');
+ if(model===FREE_IMG){const [w,h]=DIMS[ar]||DIMS['1:1'];const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(p.slice(0,800))+'?width='+w+'&height='+h+'&seed='+Math.floor(Math.random()*1e9)+'&nologo=true';
+  imgBusy=true;$('imgGo').disabled=true;st.innerHTML=spinner+'Рисую бесплатно, это может занять до минуты…';let fin=false;
+  const im=new Image();const to=setTimeout(()=>{if(!fin){fin=true;im.src='';imgDone('Бесплатный сервис не ответил за 2 минуты. Попробуй ещё раз позже или выбери модель OpenRouter.')}},120000);
+  im.onload=()=>{if(fin)return;fin=true;clearTimeout(to);addImg({src:url,prompt:p,model:'Pollinations (бесплатно)',remote:true});imgDone('Готово!')};
+  im.onerror=()=>{if(fin)return;fin=true;clearTimeout(to);imgDone('Бесплатный сервис сейчас занят или исчерпан лимит (одна картинка в минуту). Подожди минуту или выбери модель OpenRouter.')};
+  im.src=url;return}
+ let m=imgInfo(model);
+ try{orKey()}catch(e){st.textContent=friendly(e);return}
+ if(!m||!m.free){if(!okPaid('img:'+model,'Модель «'+((m&&m.name)||model)+'» платная'+(m&&m.img?' (около $'+(+m.img.toFixed(4))+' за картинку)':'')+'.\nДеньги спишутся с баланса OpenRouter. Создать картинку?'))return}
+ imgBusy=true;$('imgGo').disabled=true;st.innerHTML=spinner+'Рисую…';
+ try{const r=await orFetch('/images',{method:'POST',body:JSON.stringify({model,prompt:p,aspect_ratio:ar,n:1})});const j=await r.json();const d=(j.data||[])[0];
+  if(!d||!(d.b64_json||d.url))throw aiError('Модель не вернула картинку. Попробуй другую модель.');
+  const src=d.b64_json?'data:'+(d.media_type||'image/png')+';base64,'+d.b64_json:d.url;
+  addImg({src,prompt:p,model:(m&&m.name)||model,cost:j.usage&&j.usage.cost});imgDone('Готово!')}
+ catch(e){imgDone(friendly(e))}}
+function addImg(it){gallery.unshift(it);if(gallery.length>12)gallery.pop();renderGallery()}
+function renderGallery(){const g=$('gallery');g.textContent='';
+ gallery.forEach((it,i)=>{const box=document.createElement('div');box.className='gitem';const im=document.createElement('img');im.src=it.src;im.alt=it.prompt;im.loading='lazy';box.appendChild(im);
+  const cap=document.createElement('div');cap.className='cap';cap.textContent=it.model+(Number(it.cost)>0?' · $'+Number(it.cost).toFixed(4):'');box.appendChild(cap);
+  const acts=document.createElement('div');acts.className='acts';
+  const a=document.createElement('a');a.href=it.src;a.className='chip';a.style.fontSize='12px';a.style.padding='4px 10px';
+  if(it.remote){a.target='_blank';a.rel='noopener noreferrer';a.textContent='↗ Открыть'}else{a.download='ashim-ai-'+Date.now()+'.png';a.textContent='⬇ Скачать'}
+  const v=document.createElement('button');v.textContent='🎬 В видео';v.onclick=()=>{setStartFrame(it.src);show('video');toast('Картинка станет первым кадром видео')};
+  acts.append(a,v);box.appendChild(acts);g.appendChild(box)})}
+
+// --- видео ---
+function getVidModels(){try{const d=JSON.parse(LS.get('ashim_vid_models','null'));return d&&Array.isArray(d.list)?d:null}catch(e){return null}}
+const vidInfo=id=>{const d=getVidModels();return d&&d.list.find(m=>m.id===id)};
+const skuNum=v=>{if(v&&typeof v==='object')v=v.price??v.amount??v.usd??v.value;const n=Number(v);return isFinite(n)&&n>0?n:0};
+function secPrices(m){return Object.entries(m.sku||{}).map(([k,v])=>({k:String(k).toLowerCase(),p:skuNum(v)})).filter(x=>x.p>0&&/sec/.test(x.k))}
+function pricePerSec(m,res,audio){const all=secPrices(m);if(!all.length)return null;const r=String(res||'').toLowerCase();
+ const au=x=>/audio|sound/.test(x.k)&&!/no[-_]?audio|without/.test(x.k);
+ let c=all.filter(x=>r&&x.k.includes(r));if(!c.length)c=all.filter(x=>!/\d{3,4}p|\dk\b/.test(x.k));if(!c.length)c=all;
+ const pick=c.filter(x=>audio?au(x):!au(x));const list=pick.length?pick:c;return list.reduce((a,b)=>a.p<=b.p?a:b)}
+const minSec=m=>{const a=secPrices(m);return a.length?Math.min(...a.map(x=>x.p)):0};
+async function loadVidModels(quiet){const st=$('vidPrice');if(!quiet)st.textContent='Загружаю модели…';
+ try{const j=await (await orFetch('/videos/models')).json();
+  const list=(j.data||[]).filter(m=>m&&m.id).map(m=>({id:m.id,name:String(m.name||m.id).slice(0,70),durs:(m.supported_durations||[]).map(Number).filter(d=>d>0&&d<=15),res:(m.supported_resolutions||[]).map(String),ar:(m.supported_aspect_ratios||[]).map(String),sku:m.pricing_skus||{}})).filter(m=>m.durs.length)
+   .sort((a,b)=>(minSec(a)||99)-(minSec(b)||99));
+  LS.set('ashim_vid_models',JSON.stringify({ts:Date.now(),list}));fillVidModels();if(!quiet)updVidPrice()}
+ catch(e){st.textContent='Не удалось загрузить модели: '+friendly(e)}}
+function fillVidModels(){const sel=$('vidModel'),d=getVidModels(),cur=LS.get('ashim_vid_model','');sel.innerHTML='';
+ if(!d||!d.list.length){const o=document.createElement('option');o.value='';o.textContent=LS.get('ashim_openrouter_key')?'Нажми «↻ Модели», чтобы загрузить список':'Сначала добавь ключ OpenRouter в Настройках';sel.appendChild(o);fillVidOpts();return}
+ d.list.forEach(m=>{const o=document.createElement('option');o.value=m.id;const p=minSec(m);o.textContent=m.name+(p?' · от $'+(+p.toFixed(3))+'/с':'');sel.appendChild(o)});
+ sel.value=d.list.some(m=>m.id===cur)?cur:d.list[0].id;fillVidOpts()}
+function fillSel(sel,vals,label,pref){const old=sel.value;sel.innerHTML='';vals.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=label(v);sel.appendChild(o)});
+ const want=[old,...pref].find(v=>vals.map(String).includes(String(v)));if(want!==undefined)sel.value=want;sel.disabled=!vals.length}
+function fillVidOpts(){const m=vidInfo($('vidModel').value);
+ fillSel($('vidDur'),m?m.durs:[],v=>v+' секунд',[5,4,6,8]);
+ fillSel($('vidRes'),m&&m.res.length?m.res:[],v=>v,['720p','768p','480p']);
+ fillSel($('vidAspect'),m&&m.ar.length?m.ar:[],v=>({'9:16':'9:16 вертикально','16:9':'16:9 горизонтально','1:1':'1:1 квадрат'}[v]||v),['9:16','16:9']);
+ updVidPrice()}
+function updVidPrice(){const m=vidInfo($('vidModel').value),el=$('vidPrice'),b=$('vidGo');if(!m){el.textContent='';b.textContent='Создать видео';return}
+ const dur=+$('vidDur').value||0,pr=pricePerSec(m,$('vidRes').value,$('vidAudio').checked);
+ if(pr){const t=pr.p*dur;el.textContent='Примерная цена: $'+t.toFixed(2)+' ('+dur+' с × $'+(+pr.p.toFixed(3))+' за секунду, по данным OpenRouter). Точная цена появится после создания.';b.textContent='Создать видео (≈ $'+t.toFixed(2)+')'}
+ else{el.textContent='OpenRouter не сообщил цену этой модели. Точная цена появится после создания.';b.textContent='Создать видео'}}
+let startFrame='';
+function setStartFrame(src){startFrame=src;$('vidStart').classList.toggle('hidden',!src)}
+function clearStartFrame(){setStartFrame('');$('vidFrameFile').value=''}
+function pickStartFrame(inp){const f=inp.files&&inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);setStartFrame(c.toDataURL('image/jpeg',.9))};im.onerror=()=>toast('Не удалось открыть картинку');im.src=rd.result};rd.readAsDataURL(f)}
+function getJobs(){try{const a=JSON.parse(LS.get('ashim_videos','[]'));return Array.isArray(a)?a.filter(j=>j&&j.id):[]}catch(e){return []}}
+function saveJobs(a){LS.set('ashim_videos',JSON.stringify(a.slice(0,20).map(j=>({id:j.id,prompt:j.prompt,model:j.model,dur:j.dur,ts:j.ts,status:j.status,cost:j.cost,err:j.err}))))}
+let jobs=[],blobs={},polling=null;
+function upJob(job){const i=jobs.findIndex(j=>j.id===job.id);if(i<0)jobs.unshift(job);else jobs[i]=job;saveJobs(jobs);renderVids()}
+async function genVideo(){if(polling){toast('Подожди, пока закончится текущее видео');return}
+ const m=vidInfo($('vidModel').value);if(!m){try{orKey()}catch(e){$('vidPrice').textContent=friendly(e);return}loadVidModels();return}
+ const prompt=$('vidprompt').value.trim();if(!prompt){$('vidprompt').focus();toast('Сначала опиши видео');return}
+ const dur=+$('vidDur').value,res=$('vidRes').value,ar=$('vidAspect').value,audio=$('vidAudio').checked,pr=pricePerSec(m,res,audio);
+ const est=pr?'около $'+(pr.p*dur).toFixed(2):'неизвестна (OpenRouter не сообщил)';
+ if(!confirm('Создать видео '+dur+' с, модель «'+m.name+'»?\n\nЦена: '+est+' с баланса OpenRouter.\nДеньги спишутся, даже если результат не понравится.'))return;
+ const body={model:m.id,prompt,duration:dur,generate_audio:audio};if(res)body.resolution=res;if(ar)body.aspect_ratio=ar;
+ if(startFrame)body.frame_images=[{type:'image_url',image_url:{url:startFrame},frame_type:'first_frame'}];
+ const st=$('vidStatus');$('vidGo').disabled=true;st.innerHTML=spinner+'Отправляю задание…';
+ try{let r;try{r=await orFetch('/videos',{method:'POST',body:JSON.stringify(body)})}catch(e){if(e.status===400&&/audio/i.test(e.message)){delete body.generate_audio;r=await orFetch('/videos',{method:'POST',body:JSON.stringify(body)})}else throw e}
+  const j=await r.json();if(!j.id)throw aiError('OpenRouter не вернул номер задания');
+  const job={id:j.id,prompt,model:m.name,dur,ts:Date.now(),status:j.status||'pending'};upJob(job);pollJob(job)}
+ catch(e){st.textContent=friendly(e);$('vidGo').disabled=false}}
+async function pollJob(job){if(polling)return;polling=job.id;$('vidGo').disabled=true;const st=$('vidStatus'),t0=Date.now();
+ try{for(let n=0;n<120&&polling===job.id;n++){
+   st.innerHTML=spinner+'Видео создаётся… '+Math.round((Date.now()-job.ts)/1000)+' с. Обычно это 1–5 минут, можно не закрывать страницу. <button class="chip" id="vidStop" style="font-size:12px;padding:4px 10px">Перестать ждать</button>';
+   const sb=$('vidStop');if(sb)sb.onclick=()=>{polling=null};
+   await sleep(n?12000:4000);if(polling!==job.id)break;
+   const j=await (await orFetch('/videos/'+encodeURIComponent(job.id))).json();job.status=j.status||job.status;
+   if(j.status==='completed'){job.cost=j.usage&&j.usage.cost;job.signed=(j.urls||[])[0]||'';upJob(job);st.innerHTML=spinner+'Готово, загружаю видео…';await loadVideo(job);st.textContent='Готово!'+(Number(job.cost)>0?' Цена: $'+Number(job.cost).toFixed(2):'');break}
+   if(['failed','cancelled','expired'].includes(j.status)){job.err=(j.error&&(j.error.message||j.error))||j.status;upJob(job);st.textContent='Не получилось: '+job.err+'. Деньги за неудачное видео обычно не списываются, но проверь баланс OpenRouter.';break}
+   upJob(job)}
+  if(polling===null&&job.status!=='completed')st.textContent='Ожидание остановлено. Видео продолжает создаваться, нажми «Проверить» в списке ниже позже.'}
+ catch(e){st.textContent='Не удалось проверить видео: '+friendly(e)+'. Нажми «Проверить» в списке ниже позже.'}
+ polling=null;$('vidGo').disabled=false;renderVids()}
+async function loadVideo(job){try{const r=await orFetch('/videos/'+encodeURIComponent(job.id)+'/content?index=0');const b=await r.blob();blobs[job.id]=URL.createObjectURL(b)}
+ catch(e){if(job.signed)blobs[job.id]=job.signed;else throw e}renderVids()}
+async function checkJob(id){const job=jobs.find(j=>j.id===id);if(!job||polling)return;
+ if(job.status==='completed'){try{$('vidStatus').innerHTML=spinner+'Загружаю видео…';await loadVideo(job);$('vidStatus').textContent=''}catch(e){$('vidStatus').textContent='Видео больше недоступно на OpenRouter: '+friendly(e)}return}
+ pollJob(job)}
+function delJob(id){jobs=jobs.filter(j=>j.id!==id);if(blobs[id]&&blobs[id].startsWith('blob:'))URL.revokeObjectURL(blobs[id]);delete blobs[id];saveJobs(jobs);renderVids()}
+const ST_RU={pending:'в очереди',in_progress:'создаётся',completed:'готово',failed:'ошибка',cancelled:'отменено',expired:'устарело'};
+function renderVids(){const box=$('vidList');box.textContent='';if(!jobs.length)return;
+ const h=document.createElement('div');h.className='section-title';h.textContent='МОИ ВИДЕО';box.appendChild(h);
+ jobs.forEach(job=>{const it=document.createElement('div');it.className='vitem';const url=blobs[job.id];
+  if(url){const v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=url;it.appendChild(v)}
+  const cap=document.createElement('div');cap.className='cap';cap.textContent=(job.prompt||'').slice(0,90)+' · '+job.model+' · '+job.dur+' с · '+(ST_RU[job.status]||job.status)+(Number(job.cost)>0?' · $'+Number(job.cost).toFixed(2):'');it.appendChild(cap);
+  const acts=document.createElement('div');acts.className='acts';
+  if(url){const a=document.createElement('a');a.href=url;a.download='ashim-ai-video.mp4';a.className='chip';a.style.fontSize='12px';a.style.padding='4px 10px';a.textContent='⬇ Скачать';if(!url.startsWith('blob:')){a.target='_blank';a.rel='noopener noreferrer'}acts.appendChild(a)}
+  else if(!['failed','cancelled','expired'].includes(job.status)){const c=document.createElement('button');c.textContent=job.status==='completed'?'▶ Показать':'↻ Проверить';c.onclick=()=>checkJob(job.id);acts.appendChild(c)}
+  const d=document.createElement('button');d.textContent='✕ Убрать';d.onclick=()=>delJob(job.id);acts.appendChild(d);it.appendChild(acts);box.appendChild(it)})}
+let vidInit=false;function initVidUI(){if(vidInit)return;vidInit=true;jobs=getJobs();fillVidModels();renderVids();
+ $('vidModel').onchange=e=>{LS.set('ashim_vid_model',e.target.value);fillVidOpts()};['vidDur','vidRes','vidAudio'].forEach(id=>$(id).addEventListener('change',updVidPrice));
+ const d=getVidModels();if((!d||Date.now()-d.ts>864e5)&&LS.get('ashim_openrouter_key'))loadVidModels(true);
+ const open=jobs.find(j=>j.status==='pending'||j.status==='in_progress');if(open&&LS.get('ashim_openrouter_key'))pollJob(open)}
+
 // Темы оформления
 const THEMES={cosmos:{t:'Космос',a:'#12143a',b:'#8f7bff'},emerald:{t:'Изумруд',a:'#07110f',b:'#42e6ae'},light:{t:'Светлая',a:'#f4f6fb',b:'#2f6bff'},gold:{t:'Золото',a:'#0b0a08',b:'#e2b84c'}};
 function curTheme(){const t=document.documentElement.dataset.skin;return THEMES[t]?t:(window.DEFAULT_THEME||'cosmos')}
