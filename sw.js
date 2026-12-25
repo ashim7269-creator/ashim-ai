@@ -1,6 +1,19 @@
-const CACHE = 'ashim-v4';
+// ASHIM AI service worker: сначала сеть (всегда свежая версия), кэш — если нет интернета.
+const CACHE = 'ashim-v5';
+const SHELL = [
+  './', './index.html', './privacy.html', './manifest.webmanifest', './icon.svg',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
+  './icons/apple-touch-icon.png', './icons/favicon-32.png'
+];
 
-self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(c => c.addAll(SHELL))
+      .catch(() => {})
+      .then(() => self.skipWaiting())
+  );
+});
 
 self.addEventListener('activate', e => {
   e.waitUntil(
@@ -10,7 +23,6 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Сначала сеть (всегда свежая версия), кэш — только если нет интернета
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
@@ -20,6 +32,7 @@ self.addEventListener('fetch', e => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {}); }
         return res;
       })
-      .catch(() => caches.match(req).then(m => m || caches.match('./index.html')))
+      .catch(() => caches.match(req, { ignoreSearch: true })
+        .then(m => m || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error())))
   );
 });
