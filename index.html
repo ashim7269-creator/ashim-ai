@@ -851,16 +851,16 @@ function skillRawUrl(u){u=String(u||'').trim();if(!/^https:\/\//i.test(u))return
  let m=u.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|tree)\/([^/]+)\/(.+)$/i);
  if(m){let p=m[4].replace(/\/$/,'');if(!/\.md$/i.test(p))p+='/SKILL.md';return 'https://raw.githubusercontent.com/'+m[1]+'/'+m[2]+'/'+m[3]+'/'+p}
  if(/^https:\/\/(raw\.githubusercontent\.com|gist\.githubusercontent\.com)\//i.test(u))return u;return ''}
-const SKILL_CATALOG=[['frontend-design','Дизайн сайтов'],['algorithmic-art','Генеративное искусство'],['theme-factory','Темы оформления'],['canvas-design','Плакаты и дизайн'],['doc-coauthoring','Совместное написание текстов']];
+const SKILL_CATALOG=[['frontend-design','Дизайн сайтов','дизайн|интерфейс|лендинг|красив.*сайт|сайт.*красив'],['algorithmic-art','Генеративное искусство','генератив|узор|алгоритм.*арт|p5'],['theme-factory','Темы оформления','тем[ауы] оформ|палитр|цветов.*схем'],['canvas-design','Плакаты и дизайн','плакат|постер|афиш|обложк'],['doc-coauthoring','Совместное написание текстов','документ|статью|отч[её]т|эссе']];
 function renderCatalog(){const c=$('skillCatalog');if(!c)return;const have=customSkills().map(s=>s.src||'');c.textContent='';
- SKILL_CATALOG.forEach(([id,ru])=>{const u='https://github.com/anthropics/skills/tree/main/skills/'+id;const on=have.includes(skillRawUrl(u));const b=document.createElement('button');b.className='chip';b.textContent=(on?'✓ ':'＋ ')+ru;b.disabled=on;b.title=id;b.onclick=()=>{$('skillUrl').value=u;importSkill()};c.appendChild(b)})}
-async function importSkill(){const inp=$('skillUrl'),st=$('skillStatus'),u=skillRawUrl(inp.value);
+ SKILL_CATALOG.forEach(([id,ru,kw])=>{const u='https://github.com/anthropics/skills/tree/main/skills/'+id;const on=have.includes(skillRawUrl(u));const b=document.createElement('button');b.className='chip';b.textContent=(on?'✓ ':'＋ ')+ru;b.disabled=on;b.title=id;b.onclick=()=>{$('skillUrl').value=u;importSkill(kw)};c.appendChild(b)})}
+async function importSkill(kw){const inp=$('skillUrl'),st=$('skillStatus'),u=skillRawUrl(inp.value);
  if(!u){st.textContent='Нужна ссылка на GitHub: на файл SKILL.md или на папку навыка.';return}
  st.innerHTML=spinner+'Загружаю навык…';
  try{const r=await fetch(u);if(!r.ok)throw aiError('HTTP '+r.status,r.status);const t=await r.text();if(t.length>200000)throw aiError('Файл слишком большой');
   const s=parseSkillMd(t);if(!s.body)throw aiError('В файле нет текста навыка');if(!s.name)s.name=u.split('/').slice(-2,-1)[0]||'Навык';
   const a=customSkills();const id='gh-'+s.name.toLowerCase().replace(/[^a-z0-9а-яё]+/gi,'-').slice(0,40)+'-'+Date.now().toString(36).slice(-4);
-  a.push({id,name:s.name,desc:s.desc||s.name,body:s.body,src:u});saveCustomSkills(a);inp.value='';st.textContent='Навык «'+s.name+'» подключён. ИИ будет использовать его, когда задача подходит.'}
+  a.push({id,name:s.name,desc:s.desc||s.name,body:s.body,src:u,kwSrc:typeof kw==='string'?kw:''});saveCustomSkills(a);inp.value='';st.textContent='Навык «'+s.name+'» подключён. ИИ будет использовать его, когда задача подходит.'}
  catch(e){st.textContent='Не получилось загрузить: '+(e.status===404?'файл не найден, проверь ссылку':friendly(e))}}
 function addOwnSkill(){const n=$('skName').value.trim(),d=$('skDesc').value.trim(),b=$('skBody').value.trim();
  if(!n||!b){toast('Нужны название и инструкция');return}const a=customSkills();a.push({id:'my-'+Date.now().toString(36),name:n.slice(0,60),desc:(d||n).slice(0,300),body:b.slice(0,12000)});saveCustomSkills(a);
@@ -966,6 +966,7 @@ async function execTool(tc,ui,ctxInfo){const name=tc.function&&tc.function.name;
  catch(e){const m='Error: '+(e.name==='AbortError'?'timeout':(e.message||String(e)));step('Не получилось: '+(name||'инструмент'),m);return m}}
 
 function matchSkill(text){text=String(text||'');if(!text)return null;const a=activeSkills();
+ for(const s of a){if(s.builtin||!s.kwSrc)continue;try{if(new RegExp(s.kwSrc,'i').test(text))return s}catch(e){}}
  for(const s of a){if(s.kw&&s.kw.test(text))return s}
  const low=text.toLowerCase();for(const s of a){if(s.builtin)continue;const words=(s.name+' '+s.desc).toLowerCase().match(/[a-zа-яё]{5,}/gi)||[];if(words.some(w=>low.includes(w.slice(0,6))))return s}return null}
 function agentPrompt(useTools,userText){const sk=activeSkills();const hit=matchSkill(userText);let p=' You can show live previews: for a web page, game or interactive tool reply with ONE complete self-contained HTML file in a ```html code block. Write math formulas in LaTeX between $...$ (inline) or $$...$$ (display).';
