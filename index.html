@@ -405,6 +405,7 @@ const lastBotIdx=()=>hist.length&&hist[hist.length-1].role==='assistant'?hist.le
 function renderChat(){const log=$('chatlog'),lb=lastBotIdx();
  log.innerHTML=hist.map((m,i)=>m.role==='user'?`<div class="msg user">${esc(m.show||m.content)}</div>`:`<div class="msg bot">${thinkHTML(m.think)}${stepsHTML(m.steps)}<div class="md">${md(m.content)}</div>${srcHTML(m.srcs)}${actsHTML(i,i===lb)}${m.meta?'<div class="meta">'+esc(m.meta)+'</div>':''}</div>`).join('');
  if(log.querySelector('.math'))renderMath(log);
+ if(!busy&&hist.length&&hist[hist.length-1].role==='user')log.insertAdjacentHTML('beforeend','<div class="msg bot"><div class="muted">Ответ не пришёл (страницу закрыли или обновили).</div><div class="acts"><button data-retry="regen">↻ Получить ответ</button></div></div>');
  $('empty').classList.toggle('hidden',hist.length>0);updTitle();
  if($('chat').classList.contains('active'))scrollEnd()}
 $('chatlog').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -471,7 +472,7 @@ async function generate(o){
  const p=log.lastElementChild,body=p.querySelector('.md');scrollEnd();setBusy(true);
  const keyless=!LS.get('ashim_openrouter_key');
  let partial='',fb=false,status='',think='';const info={steps:[],srcs:[],userText:o.query||o.text||'',keyless};
- const t0=Date.now(),tick=setInterval(()=>{if(!partial){const sec=Math.round((Date.now()-t0)/1000);body.textContent=(status||'ASHIM AI думает…')+' '+sec+' с'+(fb?(o.img?' (пробую другую модель для фото)':' (модель недоступна, пробую бесплатную)'):'')+(keyless&&!status&&sec>4?' (бесплатный режим: ответ может ждать очереди до 45 с)':'')}},500);
+ const t0=Date.now(),tick=setInterval(()=>{if(!partial){const sec=Math.round((Date.now()-t0)/1000);body.textContent=(status||'ASHIM AI думает…')+(/через \d+ с/.test(status)?'':' '+sec+' с')+(fb?(o.img?' (пробую другую модель для фото)':' (модель недоступна, пробую бесплатную)'):'')+(keyless&&!status&&sec>4?' (бесплатный режим: ответ может ждать очереди до 45 с)':'')}},500);
  const ui={text:t=>{partial=t;if(t){status='';body.innerHTML=md(t);scrollEnd()}},reason:t=>{think=t;const sl=p.querySelector('.think-slot');sl.innerHTML=thinkHTML(t)},status:t=>{status=t;if(!partial)body.textContent=t},steps:()=>{p.querySelector('.steps-slot').innerHTML=stepsHTML(info.steps);scrollEnd()}};
  try{hist.forEach(m=>{if(m.role==='user')urlsIn(m.show||m.content).forEach(u=>allowedUrls.add(u))});
   const ex=srch?await webCtx(o.query||'',info.srcs):'';const mm=ctx(20);if(o.img)mm[mm.length-1]={role:'user',content:[{type:'text',text:o.text},{type:'image_url',image_url:{url:o.img}}]};
@@ -827,7 +828,7 @@ const TOOL_UI={web_search:'🔎',read_url:'🌐',run_code:'💻',create_image:'�
 
 // --- Навыки (как skills у Claude: короткое описание всегда видно, полный текст подгружается по запросу) ---
 const BUILTIN_SKILLS=[
- {id:'web-builder',tools:[],kw:/игр|сайт|страниц|лендинг|html|калькулятор|приложени|виджет|кликер|змейк|тетрис|game|website|landing|web ?app/i,name:'Сайты и игры',desc:'Make web pages, landing pages, small browser games, calculators and interactive tools',body:'Never answer with a skeleton, plan or placeholders: write the full working result at once. Build it as ONE complete self-contained HTML file (inline CSS and JS, no external files except well-known CDNs if really needed) inside a single ```html code block, so the app can show a live preview. Make it modern, responsive and mobile-friendly, with clear text in the user language. Games: keyboard and touch controls, score, restart button. After the code, give 2-3 short lines on how to use it and ideas to improve.'},
+ {id:'web-builder',tools:[],kw:/игр|сайт|страниц|лендинг|html|калькулятор|приложени|виджет|кликер|змейк|тетрис|game|website|landing|web ?app/i,name:'Сайты и игры',desc:'Make web pages, landing pages, small browser games, calculators and interactive tools',body:'Never answer with a skeleton, plan or placeholders: write the full working result at once. Keep the code compact (short CSS, no comments, no long texts) so it fits in one answer. Build it as ONE complete self-contained HTML file (inline CSS and JS, no external files except well-known CDNs if really needed) inside a single ```html code block, so the app can show a live preview. Make it modern, responsive and mobile-friendly, with clear text in the user language. Games: keyboard and touch controls, score, restart button. After the code, give 2-3 short lines on how to use it and ideas to improve.'},
  {id:'youtube',tools:['web_search','create_image'],kw:/youtube|ютуб|shorts|шортс|reels|рилс|tiktok|тикток|сценари|заголов|превью|канал/i,name:'YouTube и Shorts',desc:'Video ideas, titles, hooks, scripts and thumbnails for YouTube, Shorts, Reels, TikTok',body:'Start with a strong hook for the first 3 seconds. Give 3-5 title options (under 60 characters) and a thumbnail idea (big text of 2-4 words, one emotion, one object). Script: scenes with timings, what is on screen, voice-over text, and a call to action at the end. Shorts: under 60 seconds, fast pace, one idea. Suggest real footage sources when relevant (NASA, ESA, public domain archives) and say how to check the license.'},
  {id:'data',tools:['run_code','web_search'],kw:/csv|таблиц|данны|статистик|посчита|вычисл|расч[её]т|excel|процент|средн/i,name:'Анализ данных',desc:'Analyse tables, CSV, numbers and statistics, make calculations and summaries',body:'Use run_code (Python with pandas, or JavaScript) for any calculation instead of mental math. Show the key numbers in a small Markdown table, then 3-5 plain-language conclusions and what to do next. Say clearly if the data is too small or unreliable.'},
  {id:'tutor',tools:['web_search','run_code'],kw:/объясни|научи|изучен|урок|викторин|тест по|quiz|выучить|как работает/i,name:'Учитель',desc:'Explain any topic step by step, make study plans, quizzes and exercises',body:'Explain one idea at a time with a simple everyday example, then check understanding with one short question. For study plans: goal, daily 20-40 minute tasks, weekly check. For quizzes: 5 questions, answers hidden at the end.'},
@@ -970,7 +971,7 @@ function agentPrompt(useTools,userText){const sk=activeSkills();const hit=matchS
 // --- Один запрос к модели (OpenRouter с ключом или Pollinations без ключа) ---
 let noReasoning={};
 function parseSSE(buf,onj){const lines=buf.split('\n');const rest=lines.pop();for(const l of lines){if(!l.startsWith('data:'))continue;const d=l.slice(5).trim();if(!d||d==='[DONE]')continue;let j=null;try{j=JSON.parse(d)}catch(e){}if(j)onj(j)}return rest}
-function mergeDelta(acc,j){const ch=j.choices&&j.choices[0];if(!ch)return;const dl=ch.delta||ch.message||{};
+function mergeDelta(acc,j){const ch=j.choices&&j.choices[0];if(!ch)return;if(ch.finish_reason)acc.finish=ch.finish_reason;const dl=ch.delta||ch.message||{};
  if(dl.content)acc.content+=dl.content;const rz=dl.reasoning||dl.reasoning_content;if(typeof rz==='string')acc.reasoning+=rz;
  (dl.tool_calls||[]).forEach((t,k)=>{const i=typeof t.index==='number'?t.index:k;const c=acc.tools[i]||(acc.tools[i]={id:'',type:'function',function:{name:'',arguments:''}});
   if(t.id)c.id=t.id;if(t.function){if(t.function.name)c.function.name+=t.function.name;if(t.function.arguments)c.function.arguments+=typeof t.function.arguments==='string'?t.function.arguments:JSON.stringify(t.function.arguments)}})}
@@ -1024,7 +1025,14 @@ async function runAgent(model,ex,mm,ui,info){const keyless=!LS.get('ashim_openro
   try{r=model?await orChatOnce(model,exx,msgs,t,ui):await freeChatOnce(exx,msgs,t,ui)}
   catch(e){if(t&&isToolErr(e)){tools=null;i--;continue}throw e}
   if(!t&&!r.content&&!info.nudged){info.nudged=1;msgs.push({role:'user',content:'Now give your final answer to my request as text. Do not call any tools.'});i--;continue}
-  if(!r.tool_calls.length||!t){if(!r.content&&r.tool_calls.length)r.content='(модель хотела использовать инструмент, но лимит шагов закончился)';if(!r.content)throw aiError('Модель не вернула ответ. Попробуй ещё раз.');info.think=r.reasoning;return r.content}
+  if(!r.tool_calls.length||!t){if(!r.content&&r.tool_calls.length)r.content='(модель хотела использовать инструмент, но лимит шагов закончился)';if(!r.content)throw aiError('Модель не вернула ответ. Попробуй ещё раз.');info.think=r.reasoning;
+   // ответ оборвался (лимит длины или незакрытый блок кода) — сам прошу продолжить
+   let out=r.content,more=0;
+   while(more<2&&(r.finish==='length'||(out.match(/```/g)||[]).length%2===1)){more++;ui.status(keyless?'Ответ длинный, дописываю (жду очередь до 45 с)…':'Ответ длинный, дописываю…');
+    const cm=[...msgs,{role:'assistant',content:out},{role:'user',content:'Your answer was cut off. Continue EXACTLY from the last character, without repeating anything and without any introduction. If you were inside a code block, continue the code and close the block.'}];
+    r=model?await orChatOnce(model,exx,cm,null,{...ui,text:t=>ui.text(out+t)}):await freeChatOnce(exx,cm,null,{...ui,text:t=>ui.text(out+t)});
+    let add=r.content||'';if(/^\s*```[\w-]*\n/.test(add)&&(out.match(/```/g)||[]).length%2===1)add=add.replace(/^\s*```[\w-]*\n/,'');out+=add;if(!add)break}
+   return out}
   msgs.push({role:'assistant',content:r.content||'',tool_calls:r.tool_calls});
   for(const tc of r.tool_calls.slice(0,4)){if(ctrl&&ctrl.signal.aborted)throw new DOMException('Aborted','AbortError');const res=await execTool(tc,ui,info);msgs.push({role:'tool',tool_call_id:tc.id,name:tc.function.name,content:res})}
   ui.text('');ui.status(keyless?'Жду очередь бесплатного ИИ (до 45 с)…':'Думаю над ответом…')}}
