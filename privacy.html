@@ -28,7 +28,10 @@ a{color:#42e6ae}.muted{color:#9ab0a5;font-size:14px}hr{border:0;border-top:1px s
 <li><b>OpenRouter</b> (openrouter.ai) — ваши сообщения, прикреплённые фото и файлы и ваш ключ отправляются напрямую в OpenRouter, чтобы нейросеть ответила. OpenRouter и выбранная модель обрабатывают их по своим правилам: <a href="https://openrouter.ai/privacy" target="_blank" rel="noopener noreferrer">политика OpenRouter</a>. Бесплатные модели могут использовать запросы для улучшения, поэтому не отправляйте личные и секретные данные.</li>
 <li><b>Pollinations</b> (pollinations.ai) — если ключ OpenRouter не добавлен, твои сообщения в чате отправляются этому бесплатному сервису; также описание картинки, если ты создаёшь её бесплатным способом.</li>
 <li>Описания картинок и видео, а также картинка-первый кадр, если ты её выбрал, отправляются в <b>OpenRouter</b> для создания картинки или видео.</li>
-<li><b>Википедия</b> — только если вы включили «Поиск»: текст вашего вопроса отправляется в поиск Википедии.</li>
+<li><b>Википедия</b> — если вы включили «Поиск» или ИИ сам решил поискать факт: короткий поисковый запрос отправляется в поиск Википедии.</li>
+<li><b>Jina Reader</b> (r.jina.ai) — только когда ИИ читает страницу по ссылке, которую вы сами написали в чате (или которую нашёл поиск): адрес этой страницы отправляется сервису, который возвращает её текст.</li>
+<li><b>jsDelivr</b> (cdn.jsdelivr.net) — оттуда загружаются программы для формул (KaTeX), чтения PDF (pdf.js) и запуска Python (Pyodide), только когда они нужны. Ваши тексты туда не отправляются. Код запускается в изолированной «песочнице» без доступа к вашим данным и к интернету.</li>
+<li><b>GitHub</b> (raw.githubusercontent.com) — только когда вы сами подключаете навык по ссылке.</li>
 <li>Голосовой ввод и озвучка работают через функции вашего браузера или телефона.</li>
 </ul>
 
@@ -50,7 +53,10 @@ a{color:#42e6ae}.muted{color:#9ab0a5;font-size:14px}hr{border:0;border-top:1px s
 <li><b>OpenRouter</b> (openrouter.ai): your messages, attached photos and files, and your key are sent directly to OpenRouter so the AI model can answer. They are handled under <a href="https://openrouter.ai/privacy" target="_blank" rel="noopener noreferrer">OpenRouter's policy</a> and the chosen model's terms. Free models may use prompts for training, so do not send personal or secret data.</li>
 <li><b>Pollinations</b> (pollinations.ai): if no OpenRouter key is added, your chat messages are sent to this free service; also the image description when you create an image the free way.</li>
 <li>Image and video descriptions, and a first-frame picture if you pick one, are sent to <b>OpenRouter</b> to create the image or video.</li>
-<li><b>Wikipedia</b>: only when you turn on "Search", the text of your question is sent to Wikipedia search.</li>
+<li><b>Wikipedia</b>: when you turn on "Search" or the AI decides to look up a fact, a short search query is sent to Wikipedia search.</li>
+<li><b>Jina Reader</b> (r.jina.ai): only when the AI reads a page from a link you wrote in the chat (or one found by search), that page address is sent to this service, which returns its text.</li>
+<li><b>jsDelivr</b> (cdn.jsdelivr.net): the formula (KaTeX), PDF (pdf.js) and Python (Pyodide) libraries are loaded from there only when needed. Your texts are not sent there. Code runs in an isolated sandbox with no access to your data or the internet.</li>
+<li><b>GitHub</b> (raw.githubusercontent.com): only when you connect a skill by link yourself.</li>
 <li>Voice input and read-aloud use your browser's or phone's built-in features.</li>
 </ul>
 <h2>What we don't do</h2>

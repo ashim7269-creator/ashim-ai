@@ -180,7 +180,7 @@ main{flex:1;width:100%;max-width:780px;margin:0 auto;padding:14px 16px calc(env(
  <div id="empty" class="empty">
   <span class="logo big" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="#eafff5" stroke-width="2.4"><circle cx="20" cy="12" r="9"/><circle cx="28" cy="20" r="9"/><circle cx="20" cy="28" r="9"/><circle cx="12" cy="20" r="9"/><path d="M20 7v26M7 20h26"/></svg></span>
   <h1 id="hi">Привет! Чем займёмся?</h1>
-  <div class="starters"><button onclick="preset('Составь план изучения английского на 30 дней')">📚 План изучения английского</button><button onclick="preset('Придумай 5 идей для видео на YouTube про космос')">🚀 Идеи для видео про космос</button><button onclick="preset('Помоги придумать идею заработка с ИИ')">💡 Идеи заработка с ИИ</button><button onclick="show('image')">🎨 Нарисовать картинку</button></div>
+  <div class="starters"><button onclick="preset('Сделай мини-игру: ловить падающие звёзды, со счётом и рекордом')">🎮 Сделать мини-игру</button><button onclick="preset('Придумай 5 идей для видео на YouTube про космос')">🚀 Идеи для видео про космос</button><button onclick="preset('Посчитай кодом: сколько я накоплю за 3 года, если откладывать 20 000 тенге в месяц под 14% годовых')">🧮 Посчитать точно кодом</button><button onclick="show('image')">🎨 Нарисовать картинку</button></div>
   <div class="notice" id="keyHint"><b>ИИ работает без ключа</b>: бесплатно, но медленно, один ответ примерно в 45 секунд. С бесплатным ключом OpenRouter ответы будут быстрыми и умнее.<br><button class="chip" onclick="show('settings')">Подключить ключ →</button></div>
   <div class="card hidden" id="installCard"><h3>📲 Установить приложение</h3><p class="muted" id="installText">ASHIM AI можно установить на телефон или компьютер как обычное приложение — со значком и в отдельном окне.</p><div class="quick"><button class="chip" id="installBtn" onclick="doInstall()">Установить</button><button class="chip" onclick="hideInstall()">Не сейчас</button></div></div>
  </div>
@@ -315,7 +315,7 @@ function md(src){
   .replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>')
   .replace(/(^|[\s(])\*([^*\s][^*\n]*?)\*(?=[\s).,!?:;]|$)/g,'$1<i>$2</i>')
   .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,(_,t2,u)=>link(u,t2))
-  .replace(/(^|[\s(])(https?:\/\/[^\s<]*[^\s<.,!?:;)])/g,(_,p,u)=>p+link(u,u));
+  .replace(/(^|[\s(])(https?:\/\/[^\s<]*[^\s<.,!?:;)])/g,(_,p,u)=>{let t=u;try{t=esc(decodeURI(unesc(u)))}catch(e){}return p+link(u,t)});
  const out=[];let list=null,tbl=null;
  const closeTbl=()=>{if(tbl){out.push('<div class="tbl"><table>'+tbl.map((r,i)=>'<tr>'+r.map(c=>i===0?'<th>'+inline(c)+'</th>':'<td>'+inline(c)+'</td>').join('')+'</tr>').join('')+'</table></div>');tbl=null}};
  const close=()=>{closeTbl();if(list){out.push('</'+list+'>');list=null}};
