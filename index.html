@@ -53,6 +53,7 @@ main{max-width:720px;margin:auto;padding:16px 16px calc(var(--nav) + 24px)}.hell
 .msg.user{background:var(--user);align-self:flex-end;white-space:pre-wrap;border-bottom-right-radius:6px}
 .msg.bot{background:var(--bot);border:1px solid var(--line2);align-self:flex-start;border-bottom-left-radius:6px}
 .msg.err{border-color:var(--err-line);background:var(--err-bg)}
+.errdet{margin-top:8px;font-size:12px;opacity:.8}.errdet summary{cursor:pointer}.errdet pre{white-space:pre-wrap;word-break:break-word;margin:6px 0 0;font-size:11px}
 .md p{margin:0 0 7px}.md p:last-child{margin-bottom:0}.md h4{margin:10px 0 6px;font-size:15px}.md ul,.md ol{margin:4px 0 8px;padding-left:22px}.md li{margin:2px 0}
 .md pre{background:var(--code);border:1px solid var(--line2);border-radius:10px;padding:10px;overflow-x:auto;white-space:pre;margin:8px 0;font-size:12.5px}.md code{background:var(--code);padding:1px 5px;border-radius:5px;font-size:.92em}.md pre code{padding:0;background:none}
 .md table{border-collapse:collapse;font-size:13px;margin:6px 0}.md th,.md td{border:1px solid var(--line2);padding:5px 8px;text-align:left;vertical-align:top}.md th{background:var(--surface3)}.tbl{overflow-x:auto;max-width:100%}
@@ -241,7 +242,7 @@ main{flex:1;width:100%;max-width:780px;margin:0 auto;padding:14px 16px calc(env(
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
-const VERSION='1.5.1';
+const VERSION='1.5.2';
 const PERSONAS={
  default:{t:'Универсальный помощник',s:''},
  teacher:{t:'Учитель: объясняет по шагам',s:'Act as a patient teacher: explain step by step in simple words with everyday examples, one idea at a time, and end with a short question to check understanding.'},
@@ -335,18 +336,20 @@ function friendly(e){
 }
 // Фото: сами выбираем модели, которые умеют смотреть на картинки
 const VISION_PREF=/gemini|gemma|llama.?4|vision|qwen.*vl|vl\b|pixtral|mistral.*small|kimi|nemotron.*vl|molmo/i;
-async function visionCandidates(){let d=getModels();if(!d||!d.list.some(m=>m.img)){await loadModels(true);d=getModels()}
+async function visionCandidates(){let d=getModels();if(!d||!d.list.some(m=>m.img)||Date.now()-(d.ts||0)>12*3600e3){await loadModels(true);d=getModels()||d}
  const sel=$('modelSelect').value,mi=modelInfo(sel),list=[];if(mi&&mi.img)list.push(sel);
  const free=d?d.list.filter(m=>m.free&&m.img&&m.id!==sel):[];
  free.sort((a,b)=>(VISION_PREF.test(b.id+' '+b.name)?1:0)-(VISION_PREF.test(a.id+' '+a.name)?1:0));
- free.slice(0,4).forEach(m=>list.push(m.id));return list}
+ free.slice(0,5).forEach(m=>list.push(m.id));if(!list.includes(AUTO))list.push(AUTO);return list}
 async function askVision(extra,msgs,upd,note){
  const c=await visionCandidates();
  if(!c.length)throw aiError('Не нашёл бесплатных моделей, которые умеют смотреть фото. Открой Настройки и нажми «Обновить список моделей», потом попробуй ещё раз.',0,'vision');
- let last=null;
+ let last=null;const tried=[];
  for(let i=0;i<c.length;i++){try{if(i)note&&note();return await askAI1(extra,msgs,upd,c[i])}
-  catch(e){if(e.name==='AbortError'||e.status===401||e instanceof TypeError)throw e;last=e}}
- throw aiError('Не получилось распознать фото: бесплатные модели для фото сейчас заняты'+(last&&last.status===429?' (лимит запросов)':'')+'. Попробуй ещё раз через минуту, фото я вернул в поле ввода.',last&&last.status,'vision')}
+  catch(e){if(e.name==='AbortError'||e.status===401||e instanceof TypeError)throw e;last=e;tried.push(c[i]+': '+(e.status?e.status+' ':'')+String(e.message||'').slice(0,160))}}
+ const pol=tried.some(t=>/data policy|privacy|guardrail/i.test(t));
+ const err=aiError(pol?'Не получилось распознать фото: OpenRouter не пускает к бесплатным моделям из-за настроек приватности твоего аккаунта. На сайте OpenRouter открой Settings, раздел Privacy, и разреши бесплатные модели, потом попробуй ещё раз.':'Не получилось распознать фото: бесплатные модели для фото сейчас не отвечают'+(last&&last.status===429?' (лимит запросов)':'')+'. Попробуй ещё раз через минуту, фото я вернул в поле ввода.',last&&last.status,'vision');
+ err.details=tried;throw err}
 async function askAI(extra,msgs,upd,note){
  const m=$('modelSelect').value;
  try{return await askAI1(extra,msgs,upd,m)}
@@ -462,6 +465,7 @@ async function generate(o){
   if(e.name==='AbortError'){if(partial){hist.push({role:'assistant',content:partial});p.insertAdjacentHTML('beforeend','<div class="meta">(остановлено)</div>'+actsHTML(hist.length-1,true))}else{p.remove();if(o.ub){hist.pop();o.ub.remove();o.restore&&o.restore()}}}
   else{p.classList.add('err');if(o.ub){hist.pop();o.ub.remove();o.restore&&o.restore()}
    body.textContent=e.code==='vision'?e.message:friendly(e);
+   {const det=e.details&&e.details.length?e.details:(e.code||e.status||e.message?[(e.status?e.status+' ':'')+String(e.message||'').slice(0,200)]:[]);if(det.length&&e.code!=='freewait')p.insertAdjacentHTML('beforeend','<details class="errdet"><summary>Подробности для поддержки</summary><pre>'+esc('v'+VERSION+'\n'+det.join('\n'))+'</pre></details>')}
    p.insertAdjacentHTML('beforeend','<div class="acts">'+(e.code==='nokey'||e.status===401?'<button data-go="settings">⚙ Открыть настройки</button>':'')+'<button data-retry="'+(o.ub?'send':'regen')+'">↻ Повторить</button></div>')}}
  clearInterval(tick);saveHistory();setBusy(false);scrollEnd()}
 
