@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07110f">
+<meta name="theme-color" content="#090a1f">
 <meta name="description" content="ASHIM AI — личный многоязычный ИИ-помощник: чат, перевод, английский, идеи для картинок и видео. Бесплатные нейросети через OpenRouter.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,14 +13,14 @@
 <meta property="og:description" content="Чат, перевод, английский, идеи для картинок и видео — на бесплатных нейросетях.">
 <meta property="og:image" content="icons/icon-512.png">
 <title>ASHIM AI — личный ИИ-помощник</title>
-<script>window.DEFAULT_THEME='emerald';try{document.documentElement.dataset.skin=localStorage.getItem('ashim_theme')||window.DEFAULT_THEME}catch(e){document.documentElement.dataset.skin=window.DEFAULT_THEME}</script>
+<script>window.DEFAULT_THEME='cosmos';try{document.documentElement.dataset.skin=localStorage.getItem('ashim_theme')||window.DEFAULT_THEME}catch(e){document.documentElement.dataset.skin=window.DEFAULT_THEME}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>:root{--nav:calc(66px + env(safe-area-inset-bottom))}
-:root,[data-skin=emerald]{color-scheme:dark;--bg:#07110f;--head:#07110fee;--glow-bg:#174b3b;--surface:#0f1b16;--surface2:#14251e;--surface3:#0f1f19;--field:#14231d;--code:#0a1411;--bot:#172a22;--user:#126b50;--line:#263b32;--line2:#2b493a;--line3:#3d6656;--accent:#42e6ae;--on-accent:#062017;--logo1:#2bf0ae;--logo2:#087c59;--glow:#28d99b55;--text:#f3faf6;--text2:#d4e9df;--muted:#9ab0a5;--toast:#1d3a2f;--warn-bg:#272316;--warn-line:#5b5230;--warn-text:#e9dba7;--err-bg:#2a1717;--err-line:#6b3a3a;--err-text:#ffb4b4;--radius:18px}
-[data-skin=cosmos]{color-scheme:dark;--bg:#090a1f;--head:#090a1fe6;--glow-bg:#3b1f7a;--surface:#12143a;--surface2:#1a1c4d;--surface3:#151842;--field:#161940;--code:#0b0c26;--bot:#1b1e52;--user:#6d3df5;--line:#262a63;--line2:#343a85;--line3:#5560c4;--accent:#8f7bff;--on-accent:#0b0726;--logo1:#a78bfa;--logo2:#22d3ee;--glow:#8b5cf666;--text:#f1f0ff;--text2:#d3d1f7;--muted:#9c9bc9;--toast:#2a2470;--warn-bg:#2a2414;--warn-line:#6b5a26;--warn-text:#ffe2a8;--err-bg:#2c1428;--err-line:#7a2f5c;--err-text:#ffb3d6;--radius:22px}
+[data-skin=emerald]{color-scheme:dark;--bg:#07110f;--head:#07110fee;--glow-bg:#174b3b;--surface:#0f1b16;--surface2:#14251e;--surface3:#0f1f19;--field:#14231d;--code:#0a1411;--bot:#172a22;--user:#126b50;--line:#263b32;--line2:#2b493a;--line3:#3d6656;--accent:#42e6ae;--on-accent:#062017;--logo1:#2bf0ae;--logo2:#087c59;--glow:#28d99b55;--text:#f3faf6;--text2:#d4e9df;--muted:#9ab0a5;--toast:#1d3a2f;--warn-bg:#272316;--warn-line:#5b5230;--warn-text:#e9dba7;--err-bg:#2a1717;--err-line:#6b3a3a;--err-text:#ffb4b4;--radius:18px}
+:root:not([data-skin]),[data-skin=cosmos]{color-scheme:dark;--bg:#090a1f;--head:#090a1fe6;--glow-bg:#3b1f7a;--surface:#12143a;--surface2:#1a1c4d;--surface3:#151842;--field:#161940;--code:#0b0c26;--bot:#1b1e52;--user:#6d3df5;--line:#262a63;--line2:#343a85;--line3:#5560c4;--accent:#8f7bff;--on-accent:#0b0726;--logo1:#a78bfa;--logo2:#22d3ee;--glow:#8b5cf666;--text:#f1f0ff;--text2:#d3d1f7;--muted:#9c9bc9;--toast:#2a2470;--warn-bg:#2a2414;--warn-line:#6b5a26;--warn-text:#ffe2a8;--err-bg:#2c1428;--err-line:#7a2f5c;--err-text:#ffb3d6;--radius:22px}
 [data-skin=light]{color-scheme:light;--bg:#f4f6fb;--head:#f4f6fbee;--glow-bg:#dfe7ff;--surface:#ffffff;--surface2:#eef2fb;--surface3:#e8edf9;--field:#ffffff;--code:#f0f3fa;--bot:#ffffff;--user:#2f6bff;--line:#e1e6f2;--line2:#cfd7ea;--line3:#a9b6d6;--accent:#2f6bff;--on-accent:#ffffff;--logo1:#4f8bff;--logo2:#2443d6;--glow:#2f6bff33;--text:#141a2b;--text2:#33405c;--muted:#6b7590;--toast:#141a2b;--warn-bg:#fff6dd;--warn-line:#f0d58a;--warn-text:#6b4e00;--err-bg:#ffecec;--err-line:#f3b4b4;--err-text:#a11b1b;--radius:18px}
 [data-skin=gold]{color-scheme:dark;--bg:#0b0a08;--head:#0b0a08ee;--glow-bg:#3a2c10;--surface:#15130f;--surface2:#1d1a14;--surface3:#191611;--field:#17150f;--code:#0f0d0a;--bot:#1c1913;--user:#c9a227;--line:#2a261d;--line2:#3a3426;--line3:#6b5a2e;--accent:#e2b84c;--on-accent:#1a1404;--logo1:#f3d27a;--logo2:#a87b14;--glow:#e2b84c44;--text:#f7f1e3;--text2:#e3d9c2;--muted:#a89f8a;--toast:#2b2414;--warn-bg:#2a2414;--warn-line:#6b5a26;--warn-text:#ffe2a8;--err-bg:#2a1515;--err-line:#6b3030;--err-text:#ffb4b4;--radius:16px}
 [data-skin=light] .msg.user,[data-skin=gold] .msg.user{color:var(--on-accent)}
@@ -149,7 +149,7 @@ textarea.field{width:100%;min-height:110px;resize:vertical}.primary{padding:13px
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <nav class="bottom" aria-label="Разделы"><div class="nav"><button class="active" data-tab="home" onclick="show('home')"><i aria-hidden="true">⌂</i>Главная</button><button data-tab="chat" onclick="show('chat')"><i aria-hidden="true">◉</i>Чат</button><button data-tab="image" onclick="show('image')"><i aria-hidden="true">▧</i>Фото</button><button data-tab="tools" onclick="show('tools')"><i aria-hidden="true">✳</i>Инструменты</button><button data-tab="settings" onclick="show('settings')"><i aria-hidden="true">⚙</i>Настройки</button></div></nav>
 <script>
-const VERSION='1.2';
+const VERSION='1.3';
 const PERSONAS={
  default:{t:'Универсальный помощник',s:''},
  teacher:{t:'Учитель: объясняет по шагам',s:'Act as a patient teacher: explain step by step in simple words with everyday examples, one idea at a time, and end with a short question to check understanding.'},
@@ -444,9 +444,9 @@ function initSettings(){
  $('modelSelect').onchange=e=>{LS.set('ashim_model',e.target.value);updModelUI()};$('languageSelect').onchange=e=>LS.set('ashim_lang',e.target.value);
  $('userName').oninput=e=>{LS.set('ashim_name',e.target.value.trim());hello()};$('userAbout').oninput=e=>LS.set('ashim_about',e.target.value.trim());$('ver').textContent='v'+VERSION}
 // Темы оформления
-const THEMES={emerald:{t:'Изумруд',a:'#07110f',b:'#42e6ae'},cosmos:{t:'Космос',a:'#12143a',b:'#8f7bff'},light:{t:'Светлая',a:'#f4f6fb',b:'#2f6bff'},gold:{t:'Золото',a:'#0b0a08',b:'#e2b84c'}};
-function curTheme(){const t=document.documentElement.dataset.skin;return THEMES[t]?t:'emerald'}
-function setTheme(k,save){if(!THEMES[k])k='emerald';document.documentElement.dataset.skin=k;if(save)LS.set('ashim_theme',k);
+const THEMES={cosmos:{t:'Космос',a:'#12143a',b:'#8f7bff'},emerald:{t:'Изумруд',a:'#07110f',b:'#42e6ae'},light:{t:'Светлая',a:'#f4f6fb',b:'#2f6bff'},gold:{t:'Золото',a:'#0b0a08',b:'#e2b84c'}};
+function curTheme(){const t=document.documentElement.dataset.skin;return THEMES[t]?t:(window.DEFAULT_THEME||'cosmos')}
+function setTheme(k,save){if(!THEMES[k])k=window.DEFAULT_THEME||'cosmos';document.documentElement.dataset.skin=k;if(save)LS.set('ashim_theme',k);
  const bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.setAttribute('content',bg||THEMES[k].a));renderThemes()}
 function renderThemes(){const g=$('themeGrid');if(!g)return;const c=curTheme();
  g.innerHTML=Object.entries(THEMES).map(([k,t])=>'<button class="th'+(k===c?' on':'')+'" role="radio" aria-checked="'+(k===c)+'" data-theme-pick="'+k+'"><span class="sw" style="background:linear-gradient(135deg,'+t.a+' 50%,'+t.b+' 50%)"></span>'+esc(t.t)+'</button>').join('')}
