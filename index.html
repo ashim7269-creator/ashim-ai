@@ -241,7 +241,7 @@ main{flex:1;width:100%;max-width:780px;margin:0 auto;padding:14px 16px calc(env(
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
-const VERSION='1.5';
+const VERSION='1.5.1';
 const PERSONAS={
  default:{t:'Универсальный помощник',s:''},
  teacher:{t:'Учитель: объясняет по шагам',s:'Act as a patient teacher: explain step by step in simple words with everyday examples, one idea at a time, and end with a short question to check understanding.'},
@@ -333,6 +333,20 @@ function friendly(e){
  if(s>=500)return 'Сервер нейросети сейчас не отвечает. Попробуй ещё раз через минуту.';
  return 'Ошибка: '+m;
 }
+// Фото: сами выбираем модели, которые умеют смотреть на картинки
+const VISION_PREF=/gemini|gemma|llama.?4|vision|qwen.*vl|vl\b|pixtral|mistral.*small|kimi|nemotron.*vl|molmo/i;
+async function visionCandidates(){let d=getModels();if(!d||!d.list.some(m=>m.img)){await loadModels(true);d=getModels()}
+ const sel=$('modelSelect').value,mi=modelInfo(sel),list=[];if(mi&&mi.img)list.push(sel);
+ const free=d?d.list.filter(m=>m.free&&m.img&&m.id!==sel):[];
+ free.sort((a,b)=>(VISION_PREF.test(b.id+' '+b.name)?1:0)-(VISION_PREF.test(a.id+' '+a.name)?1:0));
+ free.slice(0,4).forEach(m=>list.push(m.id));return list}
+async function askVision(extra,msgs,upd,note){
+ const c=await visionCandidates();
+ if(!c.length)throw aiError('Не нашёл бесплатных моделей, которые умеют смотреть фото. Открой Настройки и нажми «Обновить список моделей», потом попробуй ещё раз.',0,'vision');
+ let last=null;
+ for(let i=0;i<c.length;i++){try{if(i)note&&note();return await askAI1(extra,msgs,upd,c[i])}
+  catch(e){if(e.name==='AbortError'||e.status===401||e instanceof TypeError)throw e;last=e}}
+ throw aiError('Не получилось распознать фото: бесплатные модели для фото сейчас заняты'+(last&&last.status===429?' (лимит запросов)':'')+'. Попробуй ещё раз через минуту, фото я вернул в поле ввода.',last&&last.status,'vision')}
 async function askAI(extra,msgs,upd,note){
  const m=$('modelSelect').value;
  try{return await askAI1(extra,msgs,upd,m)}
@@ -342,7 +356,7 @@ async function askAI(extra,msgs,upd,note){
 const FREE_TXT_WAIT=46000;
 function freeTxtLeft(){return (+LS.get('ashim_free_txt_ts','0'))+FREE_TXT_WAIT-Date.now()}
 async function askFree(extra,msgs,upd){
- if(msgs.some(m=>Array.isArray(m.content)))throw aiError('Без ключа ИИ не видит фото. Добавь бесплатный ключ OpenRouter в Настройках и выбери модель с отметкой 👁.',0,'nokey');
+ if(msgs.some(m=>Array.isArray(m.content)))throw aiError('Без ключа ИИ не видит фото. Добавь бесплатный ключ OpenRouter в Настройках, и приложение само выберет модель для фото.',0,'nokey');
  const left=freeTxtLeft();if(left>0)throw aiError('wait',429,'freewait');
  let mm=buildMsgs('free',extra,msgs).map(m=>({role:m.role,content:String(m.content)}));
  const size=()=>mm.reduce((a,m)=>a+m.content.length,0);
@@ -437,16 +451,17 @@ async function generate(o){
  log.insertAdjacentHTML('beforeend','<div class="msg bot"><div class="md">ASHIM AI думает…</div></div>');
  const p=log.lastElementChild,body=p.firstElementChild;scrollEnd();setBusy(true);
  let partial='',fb=false,srcs=[];
- const t0=Date.now(),tick=setInterval(()=>{if(!partial)body.textContent='ASHIM AI думает… '+Math.round((Date.now()-t0)/1000)+' с'+(fb?' (модель недоступна, пробую бесплатную)':'')},500);
+ const t0=Date.now(),tick=setInterval(()=>{if(!partial)body.textContent='ASHIM AI думает… '+Math.round((Date.now()-t0)/1000)+' с'+(fb?(o.img?' (пробую другую модель для фото)':' (модель недоступна, пробую бесплатную)'):'')},500);
  try{const ex=srch?await webCtx(o.query||'',srcs):'';const mm=ctx(20);if(o.img)mm[mm.length-1]={role:'user',content:[{type:'text',text:o.text},{type:'image_url',image_url:{url:o.img}}]};
-  const ans=await askAI(ex,mm,t=>{partial=t;body.innerHTML=md(t);scrollEnd()},()=>{fb=true});
+  const up=t=>{partial=t;body.innerHTML=md(t);scrollEnd()};
+  const ans=o.img&&LS.get('ashim_openrouter_key')?await askVision(ex,mm,up,()=>{fb=true}):await askAI(ex,mm,up,()=>{fb=true});
   hist.push({role:'assistant',content:ans});body.innerHTML=md(ans);speak(ans);
   const cost=lastUsage&&Number(lastUsage.cost)>0?' · $'+Number(lastUsage.cost).toFixed(4):'';
   p.insertAdjacentHTML('beforeend',(srcs.length?'<div class="meta">Источники (Википедия): '+srcs.map(s=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(s.url)+'">'+esc(s.title)+'</a>').join(', ')+'</div>':'')+actsHTML(hist.length-1,true)+'<div class="meta">'+esc(lastModel)+' · '+(Math.round((Date.now()-t0)/100)/10)+' с'+cost+'</div>')}
  catch(e){
   if(e.name==='AbortError'){if(partial){hist.push({role:'assistant',content:partial});p.insertAdjacentHTML('beforeend','<div class="meta">(остановлено)</div>'+actsHTML(hist.length-1,true))}else{p.remove();if(o.ub){hist.pop();o.ub.remove();o.restore&&o.restore()}}}
   else{p.classList.add('err');if(o.ub){hist.pop();o.ub.remove();o.restore&&o.restore()}
-   body.textContent=friendly(e)+(o.img?' Для фото выбери модель с отметкой 👁.':'');
+   body.textContent=e.code==='vision'?e.message:friendly(e);
    p.insertAdjacentHTML('beforeend','<div class="acts">'+(e.code==='nokey'||e.status===401?'<button data-go="settings">⚙ Открыть настройки</button>':'')+'<button data-retry="'+(o.ub?'send':'regen')+'">↻ Повторить</button></div>')}}
  clearInterval(tick);saveHistory();setBusy(false);scrollEnd()}
 
