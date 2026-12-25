@@ -304,8 +304,8 @@ function md(src){
  let s=esc(src).replace(/```([\w+-]*)[^\n]*\n?([\s\S]*?)(?:```|$)/g,(_,lg,c)=>{lg=(lg||'').toLowerCase();const code=c.replace(/\n$/,'');
   const prev=lg==='html'||(lg==='svg'||lg==='xml')&&/^\s*&lt;svg/i.test(code)||(!lg&&/^\s*&lt;!doctype html/i.test(code));const run=RUNNABLE[lg];
   blocks.push('<div class="code" data-lang="'+(prev?(lg==='html'||!lg?'html':'svg'):run||esc(lg))+'"><div class="code-bar"><span>'+esc(lg||'код')+'</span>'+(prev?'<button class="prev" type="button">▶ Открыть</button>':'')+(run?'<button class="run" type="button">▶ Запустить</button>':'')+'<button class="cpy" type="button">Копировать</button></div><pre><code>'+code+'</code></pre></div>');return '\u0000'+(blocks.length-1)+'\u0000'});
- s=s.replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|(^|[^\w$\\])\$(?![\s\d])([^$\n]{1,300}?[^\s$\\])\$(?![\w$])/g,(m,a,b,c,pre,d)=>{
-  if(d!==undefined&&!/[\\^_=]|[a-z]\s*[-+*/]\s*[a-z0-9]/i.test(d))return m;
+ s=s.replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|(^|[^\w$\\])\$(?![\s\d])([^$\n]{0,300}?[^\s$\\])\$(?![\w$])/g,(m,a,b,c,pre,d)=>{
+  if(d!==undefined&&!/[\\^_=]|[a-z]\s*[-+*/]\s*[a-z0-9]/i.test(d)&&!/^[A-Za-zα-ωΑ-Ω](?:_?[0-9a-z])?$/.test(d))return m;
   maths.push({t:unesc(a||b||c||d),d:a!==undefined||b!==undefined});return (pre||'')+'\u0001'+(maths.length-1)+'\u0001'});
  const link=(u,t)=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+t+'</a>';
  const inline=t=>t.replace(/`([^`\n]+)`/g,'<code>$1</code>')
@@ -820,7 +820,7 @@ const TOOL_DEFS=[
  {type:'function',function:{name:'create_image',description:'Draw a picture and show it to the user. Use when the user asks to draw, generate or show a picture.',parameters:{type:'object',properties:{prompt:{type:'string',description:'detailed English description of the picture'},aspect:{type:'string',enum:['1:1','16:9','9:16']}},required:['prompt']}}},
  {type:'function',function:{name:'remember',description:'Save a fact to long-term memory. Only when the user explicitly asks to remember something.',parameters:{type:'object',properties:{fact:{type:'string'}},required:['fact']}}},
  {type:'function',function:{name:'load_skill',description:'Load the full instructions of an available skill before doing that kind of task.',parameters:{type:'object',properties:{name:{type:'string'}},required:['name']}}}];
-const TOOL_UI={web_search:'🔎',read_url:'🌐',run_code:'▶',create_image:'🎨',remember:'📌',load_skill:'🧩'};
+const TOOL_UI={web_search:'🔎',read_url:'🌐',run_code:'💻',create_image:'🎨',remember:'📌',load_skill:'🧩'};
 
 // --- Навыки (как skills у Claude: короткое описание всегда видно, полный текст подгружается по запросу) ---
 const BUILTIN_SKILLS=[
@@ -1013,7 +1013,7 @@ async function runAgent(model,ex,mm,ui,info){const keyless=!LS.get('ashim_openro
   if(!r.tool_calls.length||!t){if(!r.content&&r.tool_calls.length)r.content='(модель хотела использовать инструмент, но лимит шагов закончился)';if(!r.content)throw aiError('Модель не вернула ответ. Попробуй ещё раз.');info.think=r.reasoning;return r.content}
   msgs.push({role:'assistant',content:r.content||'',tool_calls:r.tool_calls});
   for(const tc of r.tool_calls.slice(0,4)){if(ctrl&&ctrl.signal.aborted)throw new DOMException('Aborted','AbortError');const res=await execTool(tc,ui,info);msgs.push({role:'tool',tool_call_id:tc.id,name:tc.function.name,content:res})}
-  ui.text('');ui.status('Думаю над ответом…')}}
+  ui.text('');ui.status(keyless?'Жду очередь бесплатного ИИ (до 45 с)…':'Думаю над ответом…')}}
 
 function stepsHTML(steps){if(!steps||!steps.length)return '';return '<div class="steps">'+steps.map(s=>(s.d?'<details class="step"><summary>'+esc(s.i+' '+s.l)+'</summary><pre>'+esc(s.d)+'</pre></details>':'<div class="step">'+esc(s.i+' '+s.l)+'</div>')+(s.img?'<a class="gen-img" href="'+esc(s.img)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(s.img)+'" alt="'+esc(s.d||'картинка')+'" loading="lazy"></a>':'')).join('')+'</div>'}
 function thinkHTML(t){return t?'<details class="think"><summary>💭 Ход мыслей</summary><div>'+esc(String(t).slice(-4000))+'</div></details>':''}
