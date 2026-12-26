@@ -269,7 +269,7 @@ main{flex:1;width:100%;max-width:780px;margin:0 auto;padding:14px 16px calc(env(
 <div id="artModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Предпросмотр"><div class="modal-box"><div class="modal-head"><b>▶ Предпросмотр</b><span class="grow"></span><button class="chip" onclick="downloadArtifact()">⬇ Скачать</button><button class="icon-btn" onclick="closeArtifact()" aria-label="Закрыть">✕</button></div><iframe id="artFrame" title="Предпросмотр" sandbox="allow-scripts allow-modals allow-forms allow-pointer-lock allow-popups"></iframe></div></div>
 
 <script>
-const VERSION='2.0.2';
+const VERSION='2.1';
 const PERSONAS={
  default:{t:'Универсальный помощник',s:''},
  teacher:{t:'Учитель: объясняет по шагам',s:'Act as a patient teacher: explain step by step in simple words with everyday examples, one idea at a time, and end with a short question to check understanding.'},
@@ -428,6 +428,7 @@ $('chatlog').addEventListener('click',e=>{const b=e.target.closest('button');if(
  else if(b.dataset.copy!==undefined){const m=hist[+b.dataset.copy];if(m)copyText(m.content)}
  else if(b.dataset.say!==undefined){const m=hist[+b.dataset.say];if(m)speak(m.content,true)}
  else if(b.dataset.regen!==undefined){regen()}
+ else if(b.dataset.localvision){oneShotLocal=true;b.closest('.msg').remove();if(b.dataset.mode==='regen')regenFromLast();else send()}
  else if(b.dataset.paidvision){oneShotVision=b.dataset.paidvision;b.closest('.msg').remove();if(b.dataset.mode==='regen')regenFromLast();else send()}
  else if(b.dataset.retry!==undefined){b.closest('.msg').remove();if(b.dataset.retry==='regen')regenFromLast();else send()}
  else if(b.dataset.go){show(b.dataset.go)}});
@@ -480,6 +481,26 @@ let noRetryHint=false;function regen(){if(busy)return;if(lastBotIdx()<0)return;h
 function regenFromLast(){if(busy||!hist.length||hist[hist.length-1].role!=='user')return;const u=hist[hist.length-1];
  const q=String(u.show||u.content).replace(/^(📷|📄)[^\n]*\n?/,'')||String(u.content);generate({text:String(u.content).replace(/^📷 /,''),query:q.slice(0,150)})}
 function srcHTML(srcs){return srcs&&srcs.length?'<div class="meta">Источники: '+srcs.slice(0,6).map(x=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(x.url)+'">'+esc(x.title)+'</a>').join(', ')+'</div>':''}
+// Фото бесплатно прямо на устройстве: модель Florence-2 (лицензия MIT) через Transformers.js (Apache 2.0).
+// Скачивается один раз (~215 МБ), потом работает без OpenRouter. Отвечает на вопрос по описанию фото обычный текстовый ИИ.
+const LV_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1',LV_MODEL='onnx-community/Florence-2-base-ft',LV_MB=215;
+let localVis=null,oneShotLocal=false;
+const localVisReady=()=>LS.get('ashim_localvis')==='1';
+async function loadLocalVis(status){if(localVis)return localVis;
+ status('Загружаю распознавание фото…');const T=await import(LV_LIB);const seen={};
+ const progress_callback=p=>{if(p&&p.status==='progress'&&p.total){seen[p.file]=[p.loaded||0,p.total];let l=0;for(const k in seen)l+=seen[k][0];status((localVisReady()?'Загружаю модель для фото из памяти телефона: ':'Скачиваю модель для фото на устройство (один раз): ')+Math.round(l/1e6)+' из ~'+LV_MB+' МБ…')}};
+ const opts={dtype:{embed_tokens:'q8',vision_encoder:'q4',encoder_model:'q4',decoder_model_merged:'q4'},progress_callback};
+ let model;const gpu='gpu' in navigator;
+ try{model=await T.Florence2ForConditionalGeneration.from_pretrained(LV_MODEL,{...opts,device:gpu?'webgpu':'wasm'})}
+ catch(e){if(!gpu)throw e;model=await T.Florence2ForConditionalGeneration.from_pretrained(LV_MODEL,{...opts,device:'wasm'})}
+ const proc=await T.AutoProcessor.from_pretrained(LV_MODEL);localVis={T,model,proc};LS.set('ashim_localvis','1');return localVis}
+async function localDescribe(dataUrl,status){const {T,model,proc}=await loadLocalVis(status);const img=await T.RawImage.fromURL(dataUrl);const out={};
+ for(const [k,task,n] of [['cap','<MORE_DETAILED_CAPTION>',110],['ocr','<OCR>',120]]){if(ctrl&&ctrl.signal.aborted)throw new DOMException('Aborted','AbortError');
+  status(k==='ocr'?'Читаю текст на фото (на устройстве)…':'Рассматриваю фото на устройстве…');
+  const inputs=await proc(img,proc.construct_prompts(task));const ids=await model.generate({...inputs,max_new_tokens:n});
+  const txt=proc.batch_decode(ids,{skip_special_tokens:false})[0];const r=proc.post_process_generation(txt,task,img.size);out[k]=String((r&&r[task])||'').replace(/<[^>]+>/g,'').trim()}
+ return out}
+function localVisErr(e){const m=String(e&&e.message||e||'');const er=aiError('Не получилось распознать фото на устройстве'+(/memory|alloc|out of/i.test(m)?': телефону не хватило памяти. Закрой другие вкладки и приложения и попробуй ещё раз.':/fetch|network|load failed/i.test(m)?': не удалось скачать модель. Проверь интернет (лучше Wi-Fi) и попробуй ещё раз.':'. Попробуй ещё раз.'),0,'vision');er.details=['local: '+m.slice(0,200)];return er}
 async function generate(o){
  const log=$('chatlog');log.querySelectorAll('[data-regen]').forEach(b=>b.remove());
  log.insertAdjacentHTML('beforeend','<div class="msg bot"><div class="think-slot"></div><div class="steps-slot"></div><div class="md">ASHIM AI думает…</div></div>');
@@ -491,8 +512,15 @@ async function generate(o){
  try{hist.forEach(m=>{if(m.role==='user')urlsIn(m.show||m.content).forEach(u=>allowedUrls.add(u))});
   const ex=srch?await webCtx(o.query||'',info.srcs):'';const mm=ctx(20);if(o.img)mm[mm.length-1]={role:'user',content:[{type:'text',text:o.text},{type:'image_url',image_url:{url:o.img}}]};
   const run=m=>{partial='';ui.text('');return runAgent(m,ex,mm,ui,info)};const sel=$('modelSelect').value;let ans;
-  if(keyless)ans=await run(null);
-  else if(o.img)ans=await askVision(ex,mm,ui.text,()=>{fb=true},run,t=>ui.status(t));
+  const useLocal=oneShotLocal;oneShotLocal=false;
+  const viaLocal=async()=>{let d;try{d=await localDescribe(o.img,t=>ui.status(t))}catch(e){if(e.name==='AbortError')throw e;throw localVisErr(e)}
+   info.steps.push({i:'📱',l:'Фото распознано на устройстве',d:'Описание: '+(d.cap||'—')+(d.ocr?'\nТекст на фото: '+d.ocr:'')});ui.steps();
+   mm[mm.length-1]={role:'user',content:o.text+'\n\n[The photo was analysed on the device. Description (English): '+(d.cap||'unknown')+'. Text visible on the photo: '+(d.ocr||'none')+'. Answer my request about this photo in my language using only this description. Do not mention that you cannot see images; if the description is not enough, say what is unclear.]'};
+   if(keyless)return run(null);try{return await run(sel)}catch(e){if(e.name==='AbortError'||sel===AUTO||e.status===401)throw e;fb=true;return run(AUTO)}};
+  if(o.img&&(useLocal||(keyless&&localVisReady())))ans=await viaLocal();
+  else if(o.img&&keyless){const e=aiError('Без ключа OpenRouter фото можно распознать прямо на телефоне, бесплатно. Для этого один раз скачается модель (~'+LV_MB+' МБ, лучше по Wi-Fi). Или добавь ключ OpenRouter в Настройках.',0,'vision');e.local=1;throw e}
+  else if(keyless)ans=await run(null);
+  else if(o.img){try{ans=await askVision(ex,mm,ui.text,()=>{fb=true},run,t=>ui.status(t))}catch(e){if(e.code==='vision'&&localVisReady()&&!/Privacy/.test(e.message)){fb=true;ans=await viaLocal()}else{if(e.code==='vision')e.local=1;throw e}}}
   else{try{ans=await run(sel)}catch(e){if(e.name==='AbortError'||sel==='openrouter/free'||e.status===401||e instanceof TypeError||e.code==='free')throw e;fb=true;ans=await run('openrouter/free')}}
   const cost=lastUsage&&Number(lastUsage.cost)>0?' · $'+Number(lastUsage.cost).toFixed(4):'';const meta=lastModel+' · '+(Math.round((Date.now()-t0)/100)/10)+' с'+cost;
   const msg={role:'assistant',content:ans};if(info.steps.length)msg.steps=info.steps;if(info.think)msg.think=String(info.think).slice(-4000);if(info.srcs.length)msg.srcs=info.srcs.slice(0,6);msg.meta=meta;hist.push(msg);
@@ -503,7 +531,7 @@ async function generate(o){
   else{p.classList.add('err');if(o.ub){hist.pop();o.ub.remove();o.restore&&o.restore()}
    body.textContent=e.code==='vision'||e.code==='free'?e.message:friendly(e);
    {const det=e.details&&e.details.length?e.details:(e.code||e.status||e.message?[(e.status?e.status+' ':'')+String(e.message||'').slice(0,200)+(e.raw?' | '+e.raw:'')]:[]);if(det.length)p.insertAdjacentHTML('beforeend','<details class="errdet"><summary>Подробности для поддержки</summary><pre>'+esc('v'+VERSION+'\n'+det.join('\n'))+'</pre></details>')}
-   p.insertAdjacentHTML('beforeend','<div class="acts">'+(e.code==='nokey'||e.status===401?'<button data-go="settings">⚙ Открыть настройки</button>':'')+'<button data-retry="'+(o.ub?'send':'regen')+'">↻ Повторить</button>'+(e.paid?'<button data-paidvision="'+esc(e.paid.id)+'" data-mode="'+(o.ub?'send':'regen')+'">👁 Платно: '+esc(e.paid.name.replace(/^[^:]*:\s*/,'').slice(0,30))+', '+usd(e.paid.cost)+'</button>':'')+'</div>')}}
+   p.insertAdjacentHTML('beforeend','<div class="acts">'+(e.code==='nokey'||e.status===401?'<button data-go="settings">⚙ Открыть настройки</button>':'')+'<button data-retry="'+(o.ub?'send':'regen')+'">↻ Повторить</button>'+(e.local&&o.img?'<button data-localvision="1" data-mode="'+(o.ub?'send':'regen')+'">📱 Бесплатно на телефоне'+(localVisReady()?'':' (скачать ~'+LV_MB+' МБ)')+'</button>':'')+(e.paid?'<button data-paidvision="'+esc(e.paid.id)+'" data-mode="'+(o.ub?'send':'regen')+'">👁 Платно: '+esc(e.paid.name.replace(/^[^:]*:\s*/,'').slice(0,30))+', '+usd(e.paid.cost)+'</button>':'')+'</div>')}}
  clearInterval(tick);saveHistory();setBusy(false);scrollEnd()}
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
