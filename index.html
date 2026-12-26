@@ -269,7 +269,7 @@ main{flex:1;width:100%;max-width:780px;margin:0 auto;padding:14px 16px calc(env(
 <div id="artModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Предпросмотр"><div class="modal-box"><div class="modal-head"><b>▶ Предпросмотр</b><span class="grow"></span><button class="chip" onclick="downloadArtifact()">⬇ Скачать</button><button class="icon-btn" onclick="closeArtifact()" aria-label="Закрыть">✕</button></div><iframe id="artFrame" title="Предпросмотр" sandbox="allow-scripts allow-modals allow-forms allow-pointer-lock allow-popups"></iframe></div></div>
 
 <script>
-const VERSION='2.0.1';
+const VERSION='2.0.2';
 const PERSONAS={
  default:{t:'Универсальный помощник',s:''},
  teacher:{t:'Учитель: объясняет по шагам',s:'Act as a patient teacher: explain step by step in simple words with everyday examples, one idea at a time, and end with a short question to check understanding.'},
@@ -362,6 +362,7 @@ function friendly(e){
  if(e&&e.code==='freewait'){const s2=Math.max(1,Math.ceil(freeTxtLeft()/1000));return 'Без ключа бесплатный ИИ отвечает примерно раз в 45 секунд. Подожди '+s2+' с и нажми «Повторить». С бесплатным ключом OpenRouter ответы будут сразу.'}
  if(e&&e.code==='free')return e.message;
  if(e&&e.code==='nokey')return e.message&&e.message!=='Нет API-ключа'?e.message:'Для этого нужен бесплатный ключ OpenRouter. Добавь его в Настройках.';
+ if(navigator.onLine!==false&&LS.get('ashim_openrouter_key')&&(e instanceof TypeError||/failed to fetch|networkerror|load failed/i.test(m)))return 'Связь с OpenRouter оборвалась посреди ответа (так бывает, когда их сервер перегружен). Нажми «Повторить».';
  if(!navigator.onLine||e instanceof TypeError||/failed to fetch|networkerror|load failed/i.test(m))return LS.get('ashim_openrouter_key')?'Нет связи с OpenRouter. Проверь интернет и попробуй ещё раз.':'Нет связи с бесплатным ИИ. Проверь интернет и попробуй ещё раз, или добавь ключ OpenRouter в Настройках.';
  if(s===401||/user not found|invalid.*key|no auth/i.test(m))return 'Ключ OpenRouter не подходит. Проверь его в Настройках (он начинается с sk-or-).';
  if(s===402||/credit/i.test(m))return 'Эта модель платная. Выбери в Настройках «Автоматически — любая бесплатная модель».';
@@ -386,11 +387,11 @@ async function askVision(extra,msgs,upd,note,runner,waitNote){runner=runner||(m=
  const c=await visionCandidates();
  if(!c.length)throw aiError('Не нашёл бесплатных моделей, которые умеют смотреть фото. Открой Настройки и нажми «Обновить список моделей», потом попробуй ещё раз.',0,'vision');
  let last=null;const tried=[];
- const busyErr=e=>[429,502,503,504].includes(e.status)||/rate.?limit|overload|temporar|aborted/i.test(String(e.message||''));let again=[];
+ const busyErr=e=>netErr(e)||[429,502,503,504].includes(e.status)||/rate.?limit|overload|temporar|aborted/i.test(String(e.message||''));let again=[];
  for(let i=0;i<c.length;i++){try{if(i)note&&note();return await runner(c[i])}
-  catch(e){if(e.name==='AbortError'||e.status===401||e instanceof TypeError)throw e;last=e;tried.push(c[i]+': '+(e.status?e.status+' ':'')+String(e.message||'').slice(0,160));if(busyErr(e))again.push(c[i])}}
+  catch(e){if(e.name==='AbortError'||e.status===401||(e instanceof TypeError&&!netErr(e)))throw e;last=e;tried.push(c[i]+': '+(e.status?e.status+' ':'')+String(e.message||'').slice(0,160));if(busyErr(e))again.push(c[i])}}
  if(again.length&&c.length>1){for(let s=8;s>0;s--){waitNote&&waitNote('Бесплатные модели для фото заняты, пробую ещё раз через '+s+' с…');await new Promise(r=>setTimeout(r,1000))}
-  for(const m of again.slice(0,3)){try{return await runner(m)}catch(e){if(e.name==='AbortError'||e.status===401||e instanceof TypeError)throw e;last=e;tried.push('(2) '+m+': '+(e.status?e.status+' ':'')+String(e.message||'').slice(0,160))}}}
+  for(const m of again.slice(0,3)){try{return await runner(m)}catch(e){if(e.name==='AbortError'||e.status===401||(e instanceof TypeError&&!netErr(e)))throw e;last=e;tried.push('(2) '+m+': '+(e.status?e.status+' ':'')+String(e.message||'').slice(0,160))}}}
  const pol=tried.some(t=>/data policy|privacy|guardrail/i.test(t));
  const err=aiError(pol?'Не получилось распознать фото: OpenRouter не пускает к бесплатным моделям из-за настроек приватности твоего аккаунта. На сайте OpenRouter открой Settings, раздел Privacy, и разреши бесплатные модели, потом попробуй ещё раз.':(c.length===1&&!modelInfo(c[0])?.free?'Платная модель для фото не ответила'+(last&&last.status===402?': на балансе OpenRouter нет денег. Пополнить можно на сайте OpenRouter в разделе Credits.':'. Попробуй ещё раз.'):'Не получилось распознать фото: все бесплатные модели для фото сейчас перегружены (это на стороне OpenRouter). Можно повторить через пару минут или один раз отправить через платную модель, кнопка ниже.'),last&&last.status,'vision');
  err.details=tried;if(!pol&&!(c.length===1&&!modelInfo(c[0])?.free))err.paid=cheapVision();throw err}
@@ -1031,6 +1032,14 @@ async function freeChatOnce(ex,msgs,tools,ui,tries){tries=tries||0;
 const isToolErr=e=>/tool|function/i.test(String(e&&e.message||''))&&(e.status===400||e.status===404||e.status===422);
 
 // --- Цикл агента: модель → инструменты → модель … → ответ ---
+// Обрыв связи или сбой сервера OpenRouter: повторяю, потом пробую «Авто», потом запасной бесплатный ИИ без ключа
+const netErr=e=>e&&e.name!=='AbortError'&&navigator.onLine!==false&&(e instanceof TypeError||[408,502,503,504].includes(e.status)||/load failed|failed to fetch|network|aborted|timed? ?out/i.test(String(e.message||'')));
+async function orSafe(model,ex,msgs,tools,ui){if(msgs.some(m=>Array.isArray(m.content)))return orChatOnce(model,ex,msgs,tools,ui);const tries=[model,model];if(model!==AUTO)tries.push(AUTO);let last;
+ for(let k=0;k<tries.length;k++){try{if(k){ui.status('Связь с моделью оборвалась, пробую ещё раз…');await new Promise(r=>setTimeout(r,1500*k));if(ctrl&&ctrl.signal.aborted)throw new DOMException('Aborted','AbortError')}return await orChatOnce(tries[k],ex,msgs,tools,{...ui})}
+  catch(e){if(!netErr(e))throw e;last=e}}
+ if(!msgs.some(m=>Array.isArray(m.content))){ui.status('OpenRouter сейчас не отвечает, отвечаю через запасной бесплатный ИИ (до 45 с)…');
+  try{const r=await freeChatOnce(ex,msgs,tools,ui);lastModel='запасной бесплатный ИИ';return r}catch(e){if(e.name==='AbortError')throw e;last.details=[String(last.message||'').slice(0,160),'запасной: '+(e.status?e.status+' ':'')+String(e.message||'').slice(0,160)]}}
+ throw last}
 async function runAgent(model,ex,mm,ui,info){const keyless=!LS.get('ashim_openrouter_key');const hit=matchSkill(info.userText);
  // без ключа каждый шаг ждёт ~45 с, поэтому навык подставляем сразу, без отдельного шага load_skill
  const ut=String(info.userText||''),hasUrl=[...allowedUrls].length>0;
@@ -1040,7 +1049,7 @@ async function runAgent(model,ex,mm,ui,info){const keyless=!LS.get('ashim_openro
  let tools=AGENT_ON()?TOOL_DEFS.filter(t=>want[t.function.name]):null;if(tools&&!tools.length)tools=null;if(hit){info.steps.push({i:'🧩',l:'Навык: '+hit.name,d:''});ui.steps()}
  const exx=(ex||'')+agentPrompt(!!tools,info.userText);const msgs=mm.map(m=>({...m}));const maxSteps=keyless?3:6;info.keyless=keyless;
  for(let i=0;;i++){const t=i<maxSteps-1?tools:null;let r;
-  try{r=model?await orChatOnce(model,exx,msgs,t,ui):await freeChatOnce(exx,msgs,t,ui)}
+  try{r=model?await orSafe(model,exx,msgs,t,ui):await freeChatOnce(exx,msgs,t,ui)}
   catch(e){if(t&&isToolErr(e)){tools=null;i--;continue}throw e}
   if(!t&&!r.content&&!info.nudged){info.nudged=1;msgs.push({role:'user',content:'Now give your final answer to my request as text. Do not call any tools.'});i--;continue}
   if(!r.tool_calls.length||!t){if(!r.content&&r.tool_calls.length)r.content='(модель хотела использовать инструмент, но лимит шагов закончился)';if(!r.content)throw aiError('Модель не вернула ответ. Попробуй ещё раз.');info.think=r.reasoning;
@@ -1048,7 +1057,7 @@ async function runAgent(model,ex,mm,ui,info){const keyless=!LS.get('ashim_openro
    let out=fixFences(r.content),more=0;
    while(more<2&&(r.finish==='length'||(out.match(/```/g)||[]).length%2===1)){more++;ui.status(keyless?'Ответ длинный, дописываю (жду очередь до 45 с)…':'Ответ длинный, дописываю…');
     const cm=[...msgs,{role:'assistant',content:out},{role:'user',content:'Your answer was cut off. Continue EXACTLY from the last character, without repeating anything and without any introduction. If you were inside a code block, continue the code and close the block.'}];
-    r=model?await orChatOnce(model,exx,cm,null,{...ui,text:t=>ui.text(out+t)}):await freeChatOnce(exx,cm,null,{...ui,text:t=>ui.text(out+t)});
+    r=model?await orSafe(model,exx,cm,null,{...ui,text:t=>ui.text(out+t)}):await freeChatOnce(exx,cm,null,{...ui,text:t=>ui.text(out+t)});
     let add=r.content||'';if(/^\s*```[\w-]*\n/.test(add)&&(out.match(/```/g)||[]).length%2===1)add=add.replace(/^\s*```[\w-]*\n/,'');out+=add;if(!add)break}
    return out}
   msgs.push({role:'assistant',content:r.content||'',tool_calls:r.tool_calls});
