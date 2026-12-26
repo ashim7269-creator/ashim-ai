@@ -269,7 +269,7 @@ main{flex:1;width:100%;max-width:780px;margin:0 auto;padding:14px 16px calc(env(
 <div id="artModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Предпросмотр"><div class="modal-box"><div class="modal-head"><b>▶ Предпросмотр</b><span class="grow"></span><button class="chip" onclick="downloadArtifact()">⬇ Скачать</button><button class="icon-btn" onclick="closeArtifact()" aria-label="Закрыть">✕</button></div><iframe id="artFrame" title="Предпросмотр" sandbox="allow-scripts allow-modals allow-forms allow-pointer-lock allow-popups"></iframe></div></div>
 
 <script>
-const VERSION='2.0';
+const VERSION='2.0.1';
 const PERSONAS={
  default:{t:'Универсальный помощник',s:''},
  teacher:{t:'Учитель: объясняет по шагам',s:'Act as a patient teacher: explain step by step in simple words with everyday examples, one idea at a time, and end with a short question to check understanding.'},
@@ -371,20 +371,29 @@ function friendly(e){
 }
 // Фото: сами выбираем модели, которые умеют смотреть на картинки
 const VISION_PREF=/gemini|gemma|llama.?4|vision|qwen.*vl|vl\b|pixtral|mistral.*small|kimi|nemotron.*vl|molmo/i;
-async function visionCandidates(){let d=getModels();if(!d||!d.list.some(m=>m.img)||Date.now()-(d.ts||0)>12*3600e3){await loadModels(true);d=getModels()||d}
- const sel=$('modelSelect').value,mi=modelInfo(sel),list=[];if(mi&&mi.img)list.push(sel);
- const free=d?d.list.filter(m=>m.free&&m.img&&m.id!==sel):[];
+let oneShotVision='';
+async function visionCandidates(){let d=getModels();if(!d||!d.list.some(m=>m.img)||!d.list.some(m=>'txt' in m)||Date.now()-(d.ts||0)>12*3600e3){await loadModels(true);d=getModels()||d}
+ if(oneShotVision){const m=oneShotVision;oneShotVision='';return [m]}
+ const ok=m=>m.img&&m.txt!==false;
+ const sel=$('modelSelect').value,mi=modelInfo(sel),list=[];if(mi&&ok(mi))list.push(sel);
+ const free=d?d.list.filter(m=>m.free&&ok(m)&&m.id!==sel):[];
  free.sort((a,b)=>(VISION_PREF.test(b.id+' '+b.name)?1:0)-(VISION_PREF.test(a.id+' '+a.name)?1:0));
- free.slice(0,5).forEach(m=>list.push(m.id));if(!list.includes(AUTO))list.push(AUTO);return list}
-async function askVision(extra,msgs,upd,note,runner){runner=runner||(m=>askAI1(extra,msgs,upd,m));
+ free.slice(0,8).forEach(m=>list.push(m.id));if(!list.includes(AUTO))list.push(AUTO);return list}
+// Самая дешёвая платная модель для фото (только по нажатию человека)
+function cheapVision(){const d=getModels();if(!d)return null;const c=d.list.filter(m=>m.img&&m.txt!==false&&!m.free&&m.pp>0&&VISION_PREF.test(m.id+' '+m.name)&&!/preview|exp/i.test(m.id)).map(m=>({id:m.id,name:m.name,cost:m.pp*3000+m.pc*800})).sort((a,b)=>a.cost-b.cost);return c[0]||null}
+function usd(x){return x<0.001?'меньше $0.001':'$'+x.toFixed(3)}
+async function askVision(extra,msgs,upd,note,runner,waitNote){runner=runner||(m=>askAI1(extra,msgs,upd,m));
  const c=await visionCandidates();
  if(!c.length)throw aiError('Не нашёл бесплатных моделей, которые умеют смотреть фото. Открой Настройки и нажми «Обновить список моделей», потом попробуй ещё раз.',0,'vision');
  let last=null;const tried=[];
+ const busyErr=e=>[429,502,503,504].includes(e.status)||/rate.?limit|overload|temporar|aborted/i.test(String(e.message||''));let again=[];
  for(let i=0;i<c.length;i++){try{if(i)note&&note();return await runner(c[i])}
-  catch(e){if(e.name==='AbortError'||e.status===401||e instanceof TypeError)throw e;last=e;tried.push(c[i]+': '+(e.status?e.status+' ':'')+String(e.message||'').slice(0,160))}}
+  catch(e){if(e.name==='AbortError'||e.status===401||e instanceof TypeError)throw e;last=e;tried.push(c[i]+': '+(e.status?e.status+' ':'')+String(e.message||'').slice(0,160));if(busyErr(e))again.push(c[i])}}
+ if(again.length&&c.length>1){for(let s=8;s>0;s--){waitNote&&waitNote('Бесплатные модели для фото заняты, пробую ещё раз через '+s+' с…');await new Promise(r=>setTimeout(r,1000))}
+  for(const m of again.slice(0,3)){try{return await runner(m)}catch(e){if(e.name==='AbortError'||e.status===401||e instanceof TypeError)throw e;last=e;tried.push('(2) '+m+': '+(e.status?e.status+' ':'')+String(e.message||'').slice(0,160))}}}
  const pol=tried.some(t=>/data policy|privacy|guardrail/i.test(t));
- const err=aiError(pol?'Не получилось распознать фото: OpenRouter не пускает к бесплатным моделям из-за настроек приватности твоего аккаунта. На сайте OpenRouter открой Settings, раздел Privacy, и разреши бесплатные модели, потом попробуй ещё раз.':'Не получилось распознать фото: бесплатные модели для фото сейчас не отвечают'+(last&&last.status===429?' (лимит запросов)':'')+'. Попробуй ещё раз через минуту, фото я вернул в поле ввода.',last&&last.status,'vision');
- err.details=tried;throw err}
+ const err=aiError(pol?'Не получилось распознать фото: OpenRouter не пускает к бесплатным моделям из-за настроек приватности твоего аккаунта. На сайте OpenRouter открой Settings, раздел Privacy, и разреши бесплатные модели, потом попробуй ещё раз.':(c.length===1&&!modelInfo(c[0])?.free?'Платная модель для фото не ответила'+(last&&last.status===402?': на балансе OpenRouter нет денег. Пополнить можно на сайте OpenRouter в разделе Credits.':'. Попробуй ещё раз.'):'Не получилось распознать фото: все бесплатные модели для фото сейчас перегружены (это на стороне OpenRouter). Можно повторить через пару минут или один раз отправить через платную модель, кнопка ниже.'),last&&last.status,'vision');
+ err.details=tried;if(!pol&&!(c.length===1&&!modelInfo(c[0])?.free))err.paid=cheapVision();throw err}
 async function askAI(extra,msgs,upd,note){
  const m=$('modelSelect').value;
  try{return await askAI1(extra,msgs,upd,m)}
@@ -418,6 +427,7 @@ $('chatlog').addEventListener('click',e=>{const b=e.target.closest('button');if(
  else if(b.dataset.copy!==undefined){const m=hist[+b.dataset.copy];if(m)copyText(m.content)}
  else if(b.dataset.say!==undefined){const m=hist[+b.dataset.say];if(m)speak(m.content,true)}
  else if(b.dataset.regen!==undefined){regen()}
+ else if(b.dataset.paidvision){oneShotVision=b.dataset.paidvision;b.closest('.msg').remove();if(b.dataset.mode==='regen')regenFromLast();else send()}
  else if(b.dataset.retry!==undefined){b.closest('.msg').remove();if(b.dataset.retry==='regen')regenFromLast();else send()}
  else if(b.dataset.go){show(b.dataset.go)}});
 
@@ -481,7 +491,7 @@ async function generate(o){
   const ex=srch?await webCtx(o.query||'',info.srcs):'';const mm=ctx(20);if(o.img)mm[mm.length-1]={role:'user',content:[{type:'text',text:o.text},{type:'image_url',image_url:{url:o.img}}]};
   const run=m=>{partial='';ui.text('');return runAgent(m,ex,mm,ui,info)};const sel=$('modelSelect').value;let ans;
   if(keyless)ans=await run(null);
-  else if(o.img)ans=await askVision(ex,mm,ui.text,()=>{fb=true},run);
+  else if(o.img)ans=await askVision(ex,mm,ui.text,()=>{fb=true},run,t=>ui.status(t));
   else{try{ans=await run(sel)}catch(e){if(e.name==='AbortError'||sel==='openrouter/free'||e.status===401||e instanceof TypeError||e.code==='free')throw e;fb=true;ans=await run('openrouter/free')}}
   const cost=lastUsage&&Number(lastUsage.cost)>0?' · $'+Number(lastUsage.cost).toFixed(4):'';const meta=lastModel+' · '+(Math.round((Date.now()-t0)/100)/10)+' с'+cost;
   const msg={role:'assistant',content:ans};if(info.steps.length)msg.steps=info.steps;if(info.think)msg.think=String(info.think).slice(-4000);if(info.srcs.length)msg.srcs=info.srcs.slice(0,6);msg.meta=meta;hist.push(msg);
@@ -492,7 +502,7 @@ async function generate(o){
   else{p.classList.add('err');if(o.ub){hist.pop();o.ub.remove();o.restore&&o.restore()}
    body.textContent=e.code==='vision'||e.code==='free'?e.message:friendly(e);
    {const det=e.details&&e.details.length?e.details:(e.code||e.status||e.message?[(e.status?e.status+' ':'')+String(e.message||'').slice(0,200)+(e.raw?' | '+e.raw:'')]:[]);if(det.length)p.insertAdjacentHTML('beforeend','<details class="errdet"><summary>Подробности для поддержки</summary><pre>'+esc('v'+VERSION+'\n'+det.join('\n'))+'</pre></details>')}
-   p.insertAdjacentHTML('beforeend','<div class="acts">'+(e.code==='nokey'||e.status===401?'<button data-go="settings">⚙ Открыть настройки</button>':'')+'<button data-retry="'+(o.ub?'send':'regen')+'">↻ Повторить</button></div>')}}
+   p.insertAdjacentHTML('beforeend','<div class="acts">'+(e.code==='nokey'||e.status===401?'<button data-go="settings">⚙ Открыть настройки</button>':'')+'<button data-retry="'+(o.ub?'send':'regen')+'">↻ Повторить</button>'+(e.paid?'<button data-paidvision="'+esc(e.paid.id)+'" data-mode="'+(o.ub?'send':'regen')+'">👁 Платно: '+esc(e.paid.name.replace(/^[^:]*:\s*/,'').slice(0,30))+', '+usd(e.paid.cost)+'</button>':'')+'</div>')}}
  clearInterval(tick);saveHistory();setBusy(false);scrollEnd()}
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -573,7 +583,7 @@ function updModelUI(){const id=LS.get('ashim_model',AUTO),m=modelInfo(id),w=$('m
  $('modelChip').textContent='🧠 '+short}
 async function loadModels(quiet){const st=$('modelStatus');if(!quiet)st.textContent='Загружаю список моделей…';
  try{const r=await fetch('https://openrouter.ai/api/v1/models');if(!r.ok)throw aiError('HTTP '+r.status,r.status);const data=await r.json();
-  const list=(data.data||[]).filter(m=>m&&m.id&&m.pricing&&m.id!==AUTO&&Number(m.pricing.prompt)>=0&&Number(m.pricing.completion)>=0).map(m=>({id:m.id,name:String(m.name||m.id).slice(0,80),pp:Number(m.pricing.prompt)||0,pc:Number(m.pricing.completion)||0,free:Number(m.pricing.prompt)===0&&Number(m.pricing.completion)===0,img:((m.architecture||{}).input_modalities||[]).includes('image'),ctx:m.context_length||0}))
+  const list=(data.data||[]).filter(m=>m&&m.id&&m.pricing&&m.id!==AUTO&&Number(m.pricing.prompt)>=0&&Number(m.pricing.completion)>=0).map(m=>({id:m.id,name:String(m.name||m.id).slice(0,80),pp:Number(m.pricing.prompt)||0,pc:Number(m.pricing.completion)||0,free:Number(m.pricing.prompt)===0&&Number(m.pricing.completion)===0,img:((m.architecture||{}).input_modalities||[]).includes('image'),txt:(o=>!o.length||(o.includes('text')&&!o.includes('audio')&&!o.includes('image')))((m.architecture||{}).output_modalities||[])&&!/lyria|tts|whisper|audio|image-gen|flux|imagen/i.test(m.id),ctx:m.context_length||0}))
    .sort((a,b)=>a.name.localeCompare(b.name));
   LS.set('ashim_models',JSON.stringify({ts:Date.now(),list}));fillModels();
   const nf=list.filter(m=>m.free).length;st.textContent='Бесплатных моделей: '+nf+', платных: '+(list.length-nf)+'. Список и цены — с сайта OpenRouter, доступность меняется.'}
