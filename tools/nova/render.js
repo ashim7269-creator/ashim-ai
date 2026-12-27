@@ -1,5 +1,5 @@
 const {chromium}=require('playwright'),fs=require('fs'),{spawn}=require('child_process');
-(async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e));
+(async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('console',m=>console.log(m.text()));p.on('pageerror',e=>{console.log('ERR',e);process.exitCode=1});
 const font=fs.readFileSync('nunito-800.woff2').toString('base64');
 await p.setContent(`<style>@font-face{font-family:Nunito;font-weight:800;src:url(data:font/woff2;base64,${font})}</style><canvas id=c width=1080 height=1920></canvas>`);
 await p.addScriptTag({path:'scene.js'});const n=await p.evaluate(t=>init(t),JSON.parse(fs.readFileSync('timing.json')));

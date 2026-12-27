@@ -1,0 +1,12 @@
+[
+ {"text":"Hey! I'm Nova,| and guess what?| I finally have hands!","mood":"happy","hands":"wave","shot":"mid",
+  "cues":[{"on":"guess","mood":"smug","hands":"rest"},{"on":"finally","mood":"excited","hands":"up"}]},
+ {"text":"Okay, quick question.| Can a day be longer| than a year?","mood":"curious","hands":"think","shot":"close"},
+ {"text":"I know, that sounds| so fake, right?","mood":"doubt","hands":"shrug","shot":"mid"},
+ {"text":"But on Venus,| it's totally real!","mood":"surprised","hands":"point","shot":"mid"},
+ {"text":"A single spin takes| two hundred forty-three days.","mood":"happy","hands":"explain","shot":"mid","cap":{"two hundred forty-three":"243"}},
+ {"text":"And one whole year?| Only two hundred| twenty-five!","mood":"curious","hands":"explain","shot":"close",
+  "cues":[{"on":"Only","mood":"excited","hands":"cheeks","shot":"mid"}],"cap":{"Only two hundred| twenty-five!":"Only 225!"}},
+ {"text":"What a weird planet.| I love it!","mood":"smug","hands":"rest","shot":"mid",
+  "cues":[{"on":"love","mood":"laugh","hands":"heart"}]}
+]
