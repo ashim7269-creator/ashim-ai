@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Собирает видео с Новой: script.json -> голос -> кадры -> out.mp4
+# С двумя ведущими и съёмкой: ./make.sh whatif/sun.json whatif/sun.clips.json папка_с_исходниками
 set -euo pipefail
 cd "$(dirname "$0")"
 SCRIPT="${1:-script.json}"
@@ -18,6 +19,7 @@ if [ ! -f venv/ok2 ]; then
   touch venv/ok2
 fi
 venv/bin/python voice.py "$SCRIPT" 2> voice.log || { tail -20 voice.log; exit 1; }
+if [ -n "${2:-}" ]; then python3 clips.py "$2" "$3"; else rm -rf clips; fi   # съёмка: спецификация и папка с исходниками
 rm -rf fr
 pids=(); for w in 0 1 2 3; do node render.js "" $w 4 & pids+=($!); done
 for p in "${pids[@]}"; do wait "$p"; done

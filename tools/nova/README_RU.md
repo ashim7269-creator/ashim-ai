@@ -33,3 +33,15 @@
 - Голос: Pocket TTS от Kyutai, CC-BY-4.0. Требуется указание автора, например в описании ролика: `Voice: Pocket TTS by Kyutai (CC BY 4.0)`.
 - Образец голоса синтетический (Kokoro, Apache-2.0), голос реального человека не копируется.
 - Шрифт Nunito: `LICENSE-nunito.txt`.
+
+## Два ведущих: формат «What if…?»
+Лео подходит и спрашивает «А что если…?», Нова рассказывает, а сверху идёт настоящая съёмка.
+
+- `whatif/sun.json` — диалог. У реплики есть `who` (`nova` или `leo`) и `react` (лицо второго, пока он слушает). `shot`: `room` — оба в комнате, любое другое имя — план из съёмки.
+- `whatif/sun.clips.json` — какой кусок какого видео показывать на каждом плане.
+- Сборка: `./make.sh whatif/sun.json whatif/sun.clips.json папка_с_видео`
+
+Видео NASA в репозиторий не положены, искать по номерам на images.nasa.gov (файл назван первыми 28 буквами номера):
+`GSFC_20160212_SDO_m12144_Year6` (сохранить как `sdo.mp4`), `jsc2021m000138_4K_Earth_Views…`, `lunarflyby_1min_2160p30`, `GSFC_20161208_IceBridge_m12449_IceBridge`, `DOCUMENTARY OUR ALIEN EARTH - UNDERSEA VOLCANOES OF SANTORINI_HD`.
+
+В описание ролика: `Footage: NASA. Voice: Pocket TTS by Kyutai (CC BY 4.0).`

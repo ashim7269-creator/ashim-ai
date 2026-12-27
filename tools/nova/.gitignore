@@ -6,3 +6,5 @@ voice.wav
 out.mp4
 takes/
 voice.log
+clips/
+__pycache__/

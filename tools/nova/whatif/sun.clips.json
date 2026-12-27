@@ -1,0 +1,49 @@
+{
+ "sun": {
+  "src": "sdo.mp4",
+  "ss": 20
+ },
+ "sunset": {
+  "src": "jsc2021m000138_4K_Earth_View.mp4",
+  "ss": 2892,
+  "speed": 5
+ },
+ "dark": {
+  "src": "DOCUMENTARY_OUR_ALIEN_EARTH_.mp4",
+  "ss": 69.65,
+  "speed": 0.35,
+  "vf": "fade=t=out:st=0.4:d=0.85"
+ },
+ "moon": {
+  "src": "lunarflyby_1min_2160p30.mp4",
+  "ss": 27,
+  "speed": 8.5,
+  "x": 0.72
+ },
+ "snow": {
+  "src": "GSFC_20161208_IceBridge_m124.mp4",
+  "ss": 58,
+  "x": 0.5,
+  "vf": "eq=brightness=-0.08:contrast=1.15"
+ },
+ "ice": {
+  "src": "GSFC_20161208_IceBridge_m124.mp4",
+  "ss": 121,
+  "vf": "eq=brightness=-0.12:contrast=1.1"
+ },
+ "earth": {
+  "src": "GSFC_20161208_IceBridge_m124.mp4",
+  "ss": 3,
+  "vf": "scale=2160:2360:flags=lanczos,zoompan=z='max(1,1.55-0.55*on/115)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1080x1180:fps=30"
+ },
+ "lava": {
+  "src": "DOCUMENTARY_OUR_ALIEN_EARTH_.mp4",
+  "ss": 31.3
+ },
+ "ocean": {
+  "src": "DOCUMENTARY_OUR_ALIEN_EARTH_.mp4",
+  "ss": 58.74,
+  "speed": 0.36,
+  "x": 0.1
+ }
+}

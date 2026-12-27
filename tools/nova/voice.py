@@ -11,9 +11,14 @@ if not os.path.exists('models/k2.onnx'):
 from kokoro_onnx import Kokoro
 K=Kokoro('models/k2.onnx','models/voices.bin')
 REF="Oh my gosh, you will not believe what happened today! So, I was walking home, right? And this tiny little dog just... sat on my foot. Honestly? It was the best part of my whole week."
-if not os.path.exists('models/ref.wav'):
-    a,sr=K.create(REF,voice='af_heart',speed=1.05);sf.write('models/ref.wav',a,sr)
-ref,rsr=sf.read('models/ref.wav',dtype='float32')
+# ведущие: голос Kokoro для образца, границы высоты голоса
+WHO=dict(nova=('af_heart',110,500),leo=(os.environ.get('LEO','am_puck'),65,330))
+REFS={}
+for n,(v,_,_) in WHO.items():
+    f='models/ref.wav' if n=='nova' else f'models/ref_{v}.wav'
+    if not os.path.exists(f):
+        a,sr=K.create(REF,voice=v,speed=1.05);sf.write(f,a,sr)
+    REFS[n]=sf.read(f,dtype='float32')
 def engines():
     d=glob.glob('models/sherpa-onnx-pocket*/')[0];w=glob.glob('models/sherpa-onnx-whisper*/')[0]
     c=so.OfflineTtsConfig();p=c.model.pocket;c.model.num_threads=1
@@ -33,12 +38,12 @@ def norm(x):
 def trim(x):
     e=librosa.feature.rms(y=x,frame_length=480,hop_length=240)[0];i=np.where(e>e.max()*.03)[0];return x[max(0,i[0]*240-480):i[-1]*240+1400]
 def take(args):
-    txt,seed,E=args;tts,asr=E
+    txt,seed,E,who=args;ref,rsr=REFS[who];_,lo,hi=WHO[who];tts,asr=E
     g=so.GenerationConfig();g.reference_audio=ref;g.reference_sample_rate=rsr;g.num_steps=8;g.extra={'seed':str(seed),'temperature':'0.75','max_reference_audio_len':'12'}
     x=trim(np.array(tts.generate(txt,g).samples,dtype=np.float32))
     z=asr.create_stream();z.accept_waveform(SR,np.concatenate([x,np.zeros(SR//2,np.float32)]));asr.decode_stream(z);said=norm(z.result.text);want=norm(txt)
     import difflib;ok=difflib.SequenceMatcher(None,said,want).ratio()
-    f=parselmouth.Sound(x.astype(float),SR).to_pitch(pitch_floor=110,pitch_ceiling=500).selected_array['frequency'];f=f[f>0]
+    f=parselmouth.Sound(x.astype(float),SR).to_pitch(pitch_floor=lo,pitch_ceiling=hi).selected_array['frequency'];f=f[f>0]
     return ok,float((12*np.log2(f/np.median(f))).std()),x,' '.join(said),float(np.median(f))
 def align(a,b):   # DTW: время в a -> время в b
     M=lambda x:(lambda m:(m-m.mean(1,keepdims=True))/m.std(1,keepdims=True))(librosa.feature.mfcc(y=x,sr=SR,n_mfcc=14,hop_length=240,n_fft=1024)[1:])
@@ -48,19 +53,19 @@ if __name__=='__main__':
     L=json.load(open(sys.argv[1] if len(sys.argv)>1 else 'script.json'));N=os.cpu_count() or 2;Es=[engines() for _ in range(min(4,N))]
     os.makedirs('takes',exist_ok=True);au=[np.zeros(int(.45*SR),np.float32)];T=.45;ph=[];lines=[]
     for li,l in enumerate(L):
-        txt=l['text'].replace('|','');key='takes/'+hashlib.md5(txt.encode()).hexdigest()[:10]+'.wav'
+        txt=l['text'].replace('|','');who=l.get('who','nova');key='takes/'+hashlib.md5((txt if who=='nova' else WHO[who][0]+txt).encode()).hexdigest()[:10]+'.wav'
         if not os.path.exists(key):          # удачный дубль запоминается
             R=[]
             for rnd in range(3):
                 with ThreadPoolExecutor(len(Es)) as ex:
-                    js=[[(txt,s,Es[e]) for s in range(rnd*TAKES+e,(rnd+1)*TAKES,len(Es))] for e in range(len(Es))]
+                    js=[[(txt,s,Es[e],who) for s in range(rnd*TAKES+e,(rnd+1)*TAKES,len(Es))] for e in range(len(Es))]
                     for r in ex.map(lambda j:[take(q) for q in j],js):R+=r
                 if any(r[0]>=.999 for r in R):break
             mf=np.median([r[4] for r in R]);best=max(R,key=lambda r:(round(r[0],2),min(r[1],4.5)-.5*abs(12*np.log2(r[4]/mf))))
             print(f'{li}: слова {best[0]:.2f}, интонация {best[1]:.1f} | {best[3]}',flush=True);sf.write(key,best[2],SR)
         x,_=sf.read(key,dtype='float32');x=x/np.sqrt((x[abs(x)>.02]**2).mean())*.12
-        k,_,tm=K.create_timed(txt,'af_heart',speed=1.0);k=np.asarray(k,dtype=np.float32);f=align(k,x)
-        p=[[q.phoneme,round(f(q.start)+T,3),round(f(q.end)+T,3)] for q in tm];ph+=p
+        k,_,tm=K.create_timed(txt,WHO[who][0],speed=1.0);k=np.asarray(k,dtype=np.float32);f=align(k,x)
+        p=[[q.phoneme,round(f(q.start)+T,3),round(f(q.end)+T,3)] for q in tm];ph+=[q+[who] for q in p]
         W=[];cur=None                       # слова = группы звуков между пробелами
         for q in p:
             if q[0]==' ':cur=None
@@ -69,7 +74,7 @@ if __name__=='__main__':
                 cur[1]=q[2]
         tw=txt.split();D=len(x)/SR
         if len(W)!=len(tw):print('  слов',len(tw),'групп',len(W));W=[W[min(len(W)-1,round(i*len(W)/len(tw)))] for i in range(len(tw))]
-        lines.append({**l,'text':txt,'marked':l['text'],'start':T,'end':T+D,'words':[[w,*map(lambda v:round(v,3),t)] for w,t in zip(tw,W)]})
+        lines.append({**l,'who':who,'text':txt,'marked':l['text'],'start':T,'end':T+D,'words':[[w,*map(lambda v:round(v,3),t)] for w,t in zip(tw,W)]})
         gap=l.get('gap',.28);au+=[x,np.zeros(int(gap*SR),np.float32)];T+=D+gap
     au.append(np.zeros(int(.8*SR),np.float32));x=np.concatenate(au)
     x=np.tanh(x*1.2)/1.2;x=x/abs(x).max()*.85;sf.write('voice.wav',x,SR);n=int(np.ceil(len(x)/SR*30));h=SR//30

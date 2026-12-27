@@ -1,0 +1,17 @@
+[
+ {"who": "leo", "text": "Hey Nova!| What if the Sun| just disappeared?", "mood": "curious", "hands": "wave", "shot": "room", "cues": [{"on": "What", "mood": "doubt", "hands": "think"}, {"on": "disappeared", "mood": "surprised", "hands": "shrug"}], "react": "happy"},
+ {"who": "nova", "text": "Right now?| You wouldn't even notice!", "mood": "smug", "hands": "rest", "shot": "room", "cues": [{"on": "even", "mood": "smug", "hands": "point"}], "react": "surprised"},
+ {"who": "leo", "text": "Wait, what?| How could I not notice?", "mood": "doubt", "hands": "shrug", "shot": "room", "react": "laugh"},
+ {"who": "nova", "text": "Sunlight takes| about eight minutes| to reach us.", "mood": "happy", "hands": "explain", "shot": "sun", "react": "curious", "cap": {"about eight minutes": "about 8 minutes"}},
+ {"who": "nova", "text": "So for eight minutes,| everything looks normal.", "mood": "calm", "hands": "explain", "shot": "sunset", "react": "happy", "cap": {"So for eight minutes,": "So for 8 minutes,"}},
+ {"who": "nova", "text": "Then, the whole sky| goes dark.", "mood": "surprised", "hands": "up", "shot": "dark", "react": "worried"},
+ {"who": "nova", "text": "And the Moon| goes dark too.", "mood": "doubt", "hands": "rest", "shot": "moon", "react": "surprised"},
+ {"who": "leo", "text": "Okay, and then| we all freeze?", "mood": "worried", "hands": "cheeks", "shot": "room", "react": "smug"},
+ {"who": "nova", "text": "Not right away.| But within a week,| the average temperature| drops below freezing.", "mood": "calm", "hands": "explain", "shot": "snow", "cues": [{"on": "week", "mood": "worried", "hands": "explain", "shot": "ice"}], "react": "worried"},
+ {"who": "nova", "text": "And with no Sun| to hold it, Earth flies off| into deep space.", "mood": "excited", "hands": "point", "shot": "earth", "react": "surprised"},
+ {"who": "leo", "text": "So that's it?| Everything dies?", "mood": "worried", "hands": "shrug", "shot": "room", "react": "curious"},
+ {"who": "nova", "text": "Not everything!| Deep in the ocean,| life could survive| around hot volcanic vents.", "mood": "excited", "hands": "up", "shot": "room", "cues": [{"on": "Deep", "mood": "happy", "hands": "explain", "shot": "ocean"}, {"on": "around", "mood": "excited", "hands": "explain", "shot": "lava"}], "react": "surprised"},
+ {"who": "leo", "text": "Great. I'm moving| to the ocean.", "mood": "smug", "hands": "explain", "shot": "room", "react": "laugh"},
+ {"who": "leo", "text": "Wait! What if| the Moon disappeared?", "mood": "curious", "hands": "point", "shot": "room", "react": "surprised"},
+ {"who": "nova", "text": "Ooh, that one's next!", "mood": "wink", "hands": "point", "shot": "room", "react": "happy"}
+]
